@@ -1,0 +1,72 @@
+// Petits composants d'interface partagés.
+import { sfx } from './sound.js';
+import { save } from './store.js';
+import { confetti } from './confetti.js';
+
+export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+export function modal(html, { onClose, cls = '' } = {}) {
+  const el = document.createElement('div');
+  el.className = 'modal';
+  el.innerHTML = `<div class="modal__box ${cls}" role="dialog" aria-modal="true">${html}</div>`;
+  const close = () => { el.classList.add('is-out'); setTimeout(() => el.remove(), 200); onClose?.(); };
+  el.addEventListener('click', (e) => {
+    if (e.target === el || e.target.closest('[data-close]')) { sfx.tap(); close(); }
+  });
+  document.body.append(el);
+  return { el, close };
+}
+
+export function confirmDialog(text, yes = 'Oui', no = 'Non') {
+  return new Promise((resolve) => {
+    let answered = false;
+    const m = modal(`<p class="modal__text">${text}</p>
+      <div class="row"><button class="btn btn--ghost" data-no>${no}</button><button class="btn" data-yes>${yes}</button></div>`,
+      { onClose: () => { if (!answered) resolve(false); } });
+    m.el.querySelector('[data-yes]').onclick = () => { answered = true; resolve(true); m.close(); };
+    m.el.querySelector('[data-no]').onclick = () => { answered = true; resolve(false); m.close(); };
+  });
+}
+
+// Vidéo de Maître Lucas : lecteur YouTube officiel, domaine « nocookie »
+export function openVideo(video, profile) {
+  const src = `https://www.youtube-nocookie.com/embed/${video.id}?rel=0&modestbranding=1&playsinline=1&autoplay=1`;
+  modal(`<div class="video">
+      <div class="video__head"><span>📺 Maître Lucas — ${esc(video.title)}</span><button class="icon-btn" data-close aria-label="Fermer">✕</button></div>
+      <div class="video__frame"><iframe src="${src}" title="${esc(video.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+      <button class="btn btn--block" data-close>J'ai compris ! 👍</button>
+    </div>`, { cls: 'modal__box--video' });
+  if (profile) { profile.stats.videos++; save(); }
+}
+
+export function videoCard(video) {
+  return `<button class="video-card" data-video="${video.id}">
+      <img src="https://i.ytimg.com/vi/${video.id}/hqdefault.jpg" alt="" loading="lazy">
+      <span class="video-card__play">▶</span>
+      <span class="video-card__label">📺 Avec Maître Lucas<br><b>${esc(video.title)}</b></span>
+    </button>`;
+}
+
+export function showBadges(badges) {
+  if (!badges.length) return Promise.resolve();
+  return new Promise((resolve) => {
+    const b = badges[0];
+    sfx.badge();
+    confetti({ count: 60 });
+    modal(`<div class="badge-pop">
+        <div class="badge-pop__title">Nouveau badge !</div>
+        <div class="badge-pop__emoji">${b.emoji}</div>
+        <div class="badge-pop__name">${esc(b.name)}</div>
+        <p>${esc(b.desc)}</p>
+        <button class="btn btn--block" data-close>Super !</button>
+      </div>`, { onClose: () => showBadges(badges.slice(1)).then(resolve) });
+  });
+}
+
+export function coinsHTML(n) {
+  return `<span class="coins" aria-label="${n} pièces">🪙 <b>${n}</b></span>`;
+}
+
+export function starsHTML(n, max = 3) {
+  return `<span class="stars">${Array.from({ length: max }, (_, i) => `<span class="star ${i < n ? 'is-on' : ''}">★</span>`).join('')}</span>`;
+}

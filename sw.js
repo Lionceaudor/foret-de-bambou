@@ -1,0 +1,38 @@
+// Service worker : l'appli fonctionne hors ligne (sauf les vidéos YouTube).
+// Penser à changer VERSION à chaque mise en ligne.
+const VERSION = 'v1';
+const CACHE = `foret-bambou-${VERSION}`;
+const FILES = [
+  './', 'index.html', 'manifest.webmanifest', 'css/style.css',
+  'fonts/baloo2.woff2', 'fonts/nunito.woff2',
+  'js/app.js', 'js/store.js', 'js/sound.js', 'js/confetti.js', 'js/mahana.js', 'js/ui.js', 'js/badges.js',
+  'js/heure/clock.js', 'js/heure/format.js', 'js/heure/levels.js', 'js/heure/game.js',
+  'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
+];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim()),
+  );
+});
+
+// Réseau d'abord (pour avoir les nouveautés), cache si hors ligne
+self.addEventListener('fetch', (e) => {
+  const url = new URL(e.request.url);
+  if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+  e.respondWith(
+    fetch(e.request)
+      .then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put(e.request, copy));
+        return res;
+      })
+      .catch(() => caches.match(e.request, { ignoreSearch: true })),
+  );
+});
