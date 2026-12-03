@@ -4,7 +4,7 @@ export const pad = (n) => String(n).padStart(2, '0');
 
 // « 8 h 45 », « 8 h »
 export function written(h, m) {
-  return m === 0 ? `${h} h` : `${h} h ${pad(m)}`;
+  return m === 0 ? `${h}\u00a0h` : `${h}\u00a0h\u00a0${pad(m)}`; // espaces insécables : jamais coupé
 }
 
 const H = (x) => `${x} heure${x > 1 ? 's' : ''}`;

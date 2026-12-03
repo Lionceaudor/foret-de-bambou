@@ -29,6 +29,7 @@ function route() {
   const p = store.current();
   const [, page, arg] = hash.split('/');
   window.scrollTo(0, 0);
+  document.querySelectorAll('.modal').forEach((m) => m.remove()); // ferme les fenêtres restées ouvertes
 
   if (page === 'nouveau') return renderNewProfile();
   if (!p || page === 'profils' || page === '' || page === undefined) {

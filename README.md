@@ -12,8 +12,10 @@ python3 -m http.server 8765
 
 ## Contenu
 
-- **La Clairière du Temps** (lire l'heure) : 9 étapes, de l'aiguille des heures aux durées.
-  Les étapes 1 à 6 sont jouables ; 7 (memory), 8 (journée de Mahana) et 9 (durées) arrivent bientôt.
+- **La Clairière du Temps** (lire l'heure) : 9 étapes jouables
+  1. les aiguilles / heures pile · 2. demi-heures · 3. quarts d'heure · 4. minutes de 5 en 5 · 5. à la minute près
+  6. matin ou après-midi (24 h) · 7. memory horloge ↔ réveil · 8. la journée de Mahana (ranger dans l'ordre)
+  9. les durées (heure de fin, durée entre deux heures, placer l'heure de fin, conversions h/min/s/jour)
 - Vidéos de **Maître Lucas** intégrées via le lecteur YouTube officiel (`youtube-nocookie.com`) :
   dans chaque leçon, et en aide après 2 erreurs.
 - Gamification : étoiles (1 à 3, jamais 0), pièces, garde-robe de Mahana, badges, confettis.
@@ -29,8 +31,14 @@ css/style.css                               styles
 js/app.js                                   navigation + écrans (profils, accueil, carte, garde-robe, badges)
 js/store.js                                 profils et progression
 js/mahana.js                                Mahana en SVG (humeurs + accessoires)
-js/heure/                                   module « L'heure » (horloge, niveaux, jeu)
-tools/capture.py                            captures de contrôle (Galaxy S21 simulé) + icônes PNG
+js/heure/clock.js                           horloge SVG (aiguille des heures toujours pile sur le nombre)
+js/heure/levels.js                          les 9 étapes, leçons, questions, indices
+js/heure/shell.js                           cadre commun des jeux (Mahana, consigne, pièces, fin de manche)
+js/heure/game.js                            leçon + jeu de questions (lire / placer / durées)
+js/heure/memory.js, order.js, durees.js     étapes 7, 8 et 9
+tools/capture.py                            parcours de base + captures (Galaxy S21 simulé) + icônes PNG
+tools/test_etapes.py                        joue les étapes 7 à 9 et prend des captures
+tools/check_questions.py                    génère et contrôle 300 manches par niveau
 ```
 
 Lors d'une mise en ligne, changer `VERSION` dans `sw.js`.

@@ -1,5 +1,6 @@
 // Le Sentier de l'Heure : niveaux, leçons, génération des questions et indices.
 import { written, spoken, say, minuteTarget, hourTarget } from './format.js';
+import { makeDurRound } from './durees.js';
 
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
@@ -107,9 +108,36 @@ export const LEVELS = [
     ],
     types: ['pm', 'pmset'], step: 5,
   },
-  { id: 'heure-7', emoji: '⏰', title: 'Horloge et réveil', subtitle: 'Jeu de memory', soon: true, video: VIDEOS.lire },
-  { id: 'heure-8', emoji: '🎋', title: 'La journée de Mahana', subtitle: 'Remettre dans l\'ordre', soon: true, video: VIDEOS.journee },
-  { id: 'heure-9', emoji: '⏳', title: 'Les durées', subtitle: 'Combien de temps ?', soon: true, video: VIDEOS.unites },
+  {
+    id: 'heure-7', emoji: '⏰', title: 'Horloge et réveil', subtitle: 'Le jeu de memory', game: 'memory',
+    video: VIDEOS.lire,
+    lesson: [
+      { text: `Un <b>réveil digital</b> affiche l'heure avec des chiffres :<br>d'abord les <b>heures</b>, puis les <b>minutes</b>.`, clock: { h: 8, m: 45 }, digital: { h: 8, m: 45 } },
+      { text: `L'après-midi, le réveil affiche 13, 14, 15…<br><b>15:45</b>, c'est la même heure que <b>3 h 45</b> sur l'horloge !`, clock: { h: 3, m: 45 }, digital: { h: 15, m: 45 } },
+      { tip: 'Jeu de memory : retourne 2 cartes. Si l\'horloge et le réveil montrent la même heure, tu gagnes la paire !' },
+    ],
+  },
+  {
+    id: 'heure-8', emoji: '🎋', title: 'La journée de Mahana', subtitle: 'Ranger dans l\'ordre', game: 'order',
+    video: VIDEOS.journee,
+    lesson: [
+      { text: `Une journée, c'est une suite de moments :<br>le <b>matin</b>, <b>midi</b>, l'<b>après-midi</b>, le <b>soir</b> et la <b>nuit</b>.` },
+      { text: `Pour ranger des activités, on cherche l'heure <b>la plus tôt</b>, puis la suivante…<br><b>8 h 30</b> vient avant <b>10 h 15</b>, qui vient avant <b>14 h</b>.` },
+      { text: `Si deux activités ont la même heure, on compare les <b>minutes</b> :<br><b>14 h 05</b> vient avant <b>14 h 50</b> !` },
+      { tip: 'Touche les cartes dans l\'ordre : de la plus tôt à la plus tard.' },
+    ],
+  },
+  {
+    id: 'heure-9', emoji: '⏳', title: 'Les durées', subtitle: 'Combien de temps ?', make: makeDurRound,
+    video: VIDEOS.unites,
+    lesson: [
+      { text: `Une <b>durée</b>, c'est le temps qui passe entre le <b>début</b> et la <b>fin</b> d'une activité.` },
+      { text: `<b>1 heure = 60 minutes</b><br>Une demi-heure = <b>30 minutes</b><br>Un quart d'heure = <b>15 minutes</b>` },
+      { text: `Le dessin animé commence à <b>14 h 40</b> et dure <b>30 min</b>.<br>De 14 h 40 à 15 h, il y a <b>20 min</b>. Il reste <b>10 min</b> : il finit à <b>15 h 10</b> !`,
+        clocks: [{ h: 2, m: 40, label: 'Début : 14 h 40' }, { h: 3, m: 10, label: 'Fin : 15 h 10' }] },
+      { tip: 'Astuce de Mahana : pour calculer une durée, passe par l\'heure pile !' },
+    ],
+  },
 ];
 
 export const ROUND_SIZE = 8;
@@ -165,6 +193,7 @@ function makePm(type) {
 }
 
 export function makeRound(level) {
+  if (level.make) return level.make();
   const qs = [];
   const used = new Set();
   for (let i = 0; i < ROUND_SIZE; i++) {
@@ -181,6 +210,12 @@ export function makeRound(level) {
 // ---------- Indices (après une erreur) ----------
 
 export function hintFor(level, q, answer) {
+  if (q.hint) {
+    if (q.type === 'set' && answer.m === q.m && answer.h !== q.h) {
+      return { text: `Les minutes sont justes 👍<br>Et la ${H_} : doit-elle avancer ?`, hand: 'h' };
+    }
+    return { text: q.hint, hand: q.type === 'set' ? 'm' : null };
+  }
   if (q.type === 'set' && q.scene) {
     if (answer.m !== q.m) return { text: `La ${M_} doit aller ${minuteTarget(q.m)}.`, hand: 'm' };
     return q.scene.pm
@@ -212,6 +247,7 @@ export function hintFor(level, q, answer) {
 }
 
 export function solutionText(q) {
+  if (q.solution) return q.solution;
   if (q.h24 !== undefined) return `Il était <b>${written(q.h24, q.m)}</b>.`;
   const s = spoken(q.h, q.m), w = written(q.h, q.m);
   return s === `${q.h} heures ${q.m}` || q.m % 5 ? `Il est <b>${w}</b>.` : `Il est <b>${w}</b>, c'est-à-dire <b>${s}</b>.`;
