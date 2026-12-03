@@ -70,7 +70,7 @@ async def main():
                 if not wrong_set:
                     await shot('07-question-placer')
                     await pg.click('[data-check]'); await pg.wait_for_timeout(400)
-                    wrong_set = True; await shot('08-placer-indice')
+                    wrong_set = True; await shot('08-placer-indice'); await pg.wait_for_timeout(10)
                 # résout en lisant la cible depuis le JS : place les aiguilles par glisser
                 box = await pg.locator('.clock__svg').bounding_box()
                 cx, cy = box['x'] + box['width']/2, box['y'] + box['height']/2
@@ -86,7 +86,7 @@ async def main():
                 if not await pg.locator('.sheet--good.is-open').count():
                     await pg.click('[data-check]'); await pg.wait_for_timeout(400)
             if await pg.locator('.sheet.is-open').count():
-                if i == 2: await shot('09-bravo')
+                if i == 2: await shot("09-bravo")
                 await pg.locator('.sheet.is-open .btn').last.click(); await pg.wait_for_timeout(450)
         await pg.wait_for_timeout(2500)
         await shot('10-fin')

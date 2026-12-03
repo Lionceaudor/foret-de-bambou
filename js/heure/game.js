@@ -9,8 +9,11 @@ import { checkBadges } from '../badges.js';
 import { esc, openVideo, videoCard, coinsHTML, starsHTML, showBadges, confirmDialog } from '../ui.js';
 
 const PRAISE = ['Bravo !', 'Génial !', 'Super !', 'Bien joué !', 'Excellent !', 'Parfait !', 'Waouh, bravo !', 'Mahana fait la fête !'];
+const GO = ['À toi de jouer ! 🎋', 'Tu vas y arriver !', 'Prends ton temps 🌿', 'Je crois en toi !', 'On y va ensemble ?'];
 const AGAIN = ['Presque !', 'Tu y es presque !', 'Pas de souci, on réessaie !', 'Courage, tu vas trouver !'];
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
+// Espace insécable avant ! ? : pour éviter qu'ils partent seuls à la ligne
+const nb = (html) => html.replace(/ ([!?:;»])/g, '&nbsp;$1').replace(/« /g, '«&nbsp;');
 
 // ---------------- Leçon ----------------
 
@@ -72,6 +75,7 @@ export function renderGame(root, level, p, nav) {
       <div data-mahana>${mahanaSVG({ mood: 'happy', accessory: p.wearing, size: 76 })}</div>
       <div class="bubble" data-bubble></div>
     </div>
+    <div class="goal" data-goal></div>
     <div class="game__stage" data-stage></div>
     <div class="game__answers" data-answers></div>
     <div class="sheet" data-sheet></div>
@@ -79,7 +83,8 @@ export function renderGame(root, level, p, nav) {
 
   const $ = (s) => root.querySelector(s);
   const setMood = (mood) => { $('[data-mahana]').innerHTML = mahanaSVG({ mood, accessory: p.wearing, size: 76 }); };
-  const say = (html) => { const b = $('[data-bubble]'); b.innerHTML = html; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); };
+  const say = (html) => { const b = $('[data-bubble]'); b.innerHTML = nb(html); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); };
+  const goal = (html) => { $('[data-goal]').innerHTML = `<span class="goal__icon">🎯</span><span>${nb(html)}</span>`; };
   const updateProgress = () => { $('.progress__bar').style.width = `${(done / total) * 100}%`; };
   const addCoins = (n) => {
     p.coins += n; earned += n; save();
@@ -125,7 +130,8 @@ export function renderGame(root, level, p, nav) {
     stage.append(clock.el);
 
     if (isSet) {
-      say(q.scene ? `Mahana fait ça à <b class="big">${esc(q.prompt)}</b>.<br>Place les aiguilles !` : `Place les aiguilles sur<br><b class="big">${esc(q.prompt)}</b>`);
+      goal(q.scene ? `Mahana fait ça à <b class="goal__time">${esc(q.prompt)}</b> : place les aiguilles !` : `Place les aiguilles sur <b class="goal__time">${esc(q.prompt)}</b>`);
+      say(pick(GO));
       answers.innerHTML = `<p class="hint-line">Fais tourner les aiguilles avec ton doigt 👆</p><button class="btn btn--big btn--block" data-check>Valider ✔</button>`;
       $('[data-check]').onclick = () => {
         const a = clock.get();
@@ -134,7 +140,8 @@ export function renderGame(root, level, p, nav) {
         fail(q, attempts, a, clock, () => { clock.set(q.h, q.m); clock.lock(); $('[data-check]').disabled = true; });
       };
     } else {
-      say(q.scene ? `C'est <b>${q.scene.moment}</b>. Quelle heure est-il ?` : 'Quelle heure est-il ?');
+      goal(q.scene ? `C'est <b>${q.scene.moment}</b>. Quelle heure est-il ?` : 'Quelle heure est-il ?');
+      say(pick(GO));
       answers.innerHTML = `<div class="options">${shuffle(q.options).map((o, i) => `<button class="option" data-i="${i}">${esc(o.text)}</button>`).join('')}</div>`;
       const opts = [...answers.querySelectorAll('.option')];
       const shuffled = opts.map((b) => q.options.find((o) => o.text === b.textContent));
