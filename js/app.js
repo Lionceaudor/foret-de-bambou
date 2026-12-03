@@ -188,7 +188,6 @@ function isUnlocked(p, i) {
 }
 
 function renderMap(p) {
-  const deco = ['🌳', '🌿', '🌸', '🍄', '🌼', '🌲', '🪨', '🌷', '🦋', '🐞'];
   const currentIdx = LEVELS.findIndex((l, i) => !l.soon && isUnlocked(p, i) && !store.levelStars(p, l.id));
   const ROW = 118;
   const pts = LEVELS.map((_, i) => ({ x: [50, 75, 50, 25][i % 4], y: 110 + i * ROW }));
@@ -220,7 +219,6 @@ function renderMap(p) {
           ${i === currentIdx ? `<div class="node__mahana">${mahanaSVG({ mood: 'happy', accessory: p.wearing, size: 58 })}</div>` : ''}
         </div>`;
       }).join('')}
-      ${LEVELS.map((_, i) => `<span class="deco" style="top:${pts[i].y - 30}px;${pts[i].x >= 50 ? 'right:3%' : 'left:3%'}">${deco[i % deco.length]}</span>`).join('')}
     </div>
   </div>`;
   root.querySelector('[data-back]').onclick = () => { sfx.tap(); nav('#/accueil'); };

@@ -31,7 +31,6 @@ export function minuteTarget(m) {
   return `<b>${m % 5}</b> petit${m % 5 > 1 ? 's' : ''} trait${m % 5 > 1 ? 's' : ''} après le <b>${a === 0 ? 12 : a}</b>`;
 }
 
-export function hourTarget(h, m) {
-  if (m === 0) return `sur le <b>${h}</b>`;
-  return `entre le <b>${h}</b> et le <b>${(h % 12) + 1}</b>`;
+export function hourTarget(h) {
+  return `sur le <b>${h}</b>`;
 }

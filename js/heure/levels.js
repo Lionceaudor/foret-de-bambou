@@ -52,8 +52,8 @@ export const LEVELS = [
     video: VIDEOS.lire,
     lesson: [
       { text: `Quand la ${M_} est en bas, sur le <b>6</b>, elle a fait <b>la moitié du tour</b>.<br>Il est <b>4 h 30</b>, on dit aussi <b>4 heures et demie</b>.`, clock: { h: 4, m: 30 } },
-      { text: `Regarde bien : la ${H_} est <b>entre le 4 et le 5</b>. Elle avance doucement vers le 5.<br>On lit le nombre qu'elle vient de <b>dépasser</b> : le <b>4</b> !` },
-      { tip: 'Astuce de Mahana : la petite aiguille avance un tout petit peu à chaque minute.' },
+      { text: `La ${H_} est sur le <b>4</b> : ce sont les heures.<br>La ${M_} est sur le <b>6</b> : la demie !` },
+      { tip: 'Astuce de Mahana : grande aiguille sur le 6 = « et demie » = 30 minutes.' },
     ],
     types: ['read', 'set'], fmts: ['written', 'spoken'], step: 5, okM: (m) => m % 30 === 0,
     time: () => ({ h: rnd(1, 12), m: Math.random() < 0.75 ? 30 : 0 }),
@@ -65,7 +65,7 @@ export const LEVELS = [
     lesson: [
       { text: `${M_} sur le <b>3</b> : elle a fait un quart du tour.<br>2 h 15 = <b>2 heures et quart</b>.`, clock: { h: 2, m: 15 } },
       { text: `${M_} sur le <b>9</b> : il manque <b>un quart d'heure</b> pour arriver à 3 heures.<br>2 h 45 = <b>3 heures moins le quart</b> !`, clock: { h: 2, m: 45 } },
-      { tip: "Attention au piège : à 2 h 45, la petite aiguille est presque sur le 3… mais on écrit encore 2 h 45. On dit « 3 heures moins le quart » parce qu'on va bientôt arriver à 3 heures." },
+      { tip: "Attention au piège : à 2 h 45, la petite aiguille est sur le 2, mais on dit « 3 heures moins le quart », parce qu'on va bientôt arriver à 3 heures !" },
     ],
     types: ['read', 'set'], fmts: ['written', 'spoken'], step: 5, okM: (m) => m % 15 === 0,
     time: () => ({ h: rnd(1, 12), m: pick([15, 45, 45, 30, 15]) }),
@@ -185,7 +185,7 @@ export function hintFor(level, q, answer) {
     if (answer.m !== q.m) return { text: `La ${M_} doit aller ${minuteTarget(q.m)}.`, hand: 'm' };
     return q.scene.pm
       ? { text: `${q.h24} h, c'est ${q.scene.moment} : on enlève <b>12</b>.<br>${q.h24} − 12 = ? C'est là que va la ${H_} !`, hand: 'h' }
-      : { text: `Le matin, on garde le même nombre : la ${H_} va ${hourTarget(q.h, q.m)}.`, hand: 'h' };
+      : { text: `Le matin, on garde le même nombre : la ${H_} va ${hourTarget(q.h)}.`, hand: 'h' };
   }
   if (q.type === 'pm') {
     return q.scene.pm
@@ -196,13 +196,13 @@ export function hintFor(level, q, answer) {
   const goodM = answer.m === q.m;
   if (q.type === 'set') {
     if (!goodM) return { text: `La ${M_} doit aller ${minuteTarget(q.m)}.`, hand: 'm' };
-    return { text: `Bravo pour la grande aiguille ! 👍<br>Maintenant, la ${H_} doit être ${hourTarget(q.h, q.m)}.`, hand: 'h' };
+    return { text: `Bravo pour la grande aiguille ! 👍<br>Maintenant, la ${H_} doit être ${hourTarget(q.h)}.`, hand: 'h' };
   }
   if (goodM && !goodH) {
     if (q.m >= 45 && answer.h === norm(q.h + 1)) {
-      return { text: `Les minutes sont justes 👍 Mais la ${H_} n'a pas encore dépassé le ${answer.h}.<br>Quel nombre vient-elle de dépasser ?`, hand: 'h' };
+      return { text: `Les minutes sont justes 👍 Regarde bien la ${H_} : elle n'est pas sur le ${answer.h}.<br>Attention : « moins le quart » se dit avec l'heure <b>suivante</b> !`, hand: 'h' };
     }
-    return { text: `Les minutes sont justes 👍<br>Regarde bien la ${H_} : quel nombre vient-elle de dépasser ?`, hand: 'h' };
+    return { text: `Les minutes sont justes 👍<br>Regarde bien la ${H_} : sur quel nombre est-elle ?`, hand: 'h' };
   }
   if (goodH && !goodM) {
     const extra = level.id === 'heure-4' ? ' Compte de 5 en 5 !' : level.id === 'heure-5' ? ' Compte de 5 en 5, puis les petits traits.' : level.id === 'heure-3' ? ' Sur le 3 : et quart. Sur le 9 : moins le quart.' : '';

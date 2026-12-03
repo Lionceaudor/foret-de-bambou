@@ -1,4 +1,6 @@
 // Horloge à aiguilles en SVG, affichage ou manipulable au doigt.
+// La petite aiguille pointe toujours exactement sur l'heure (pas d'avance avec les minutes),
+// et les deux aiguilles se manipulent indépendamment, chacune aimantée sur son cran.
 // Code couleur constant dans toute l'appli :
 //   petite aiguille ORANGE = les heures, grande aiguille BLEUE = les minutes.
 import { sfx } from '../sound.js';
@@ -55,7 +57,7 @@ export function createClock({ h = 12, m = 0, interactive = false, step = 5, minu
   svg.setAttribute('aria-label', 'Horloge');
 
   function render() {
-    hh.setAttribute('transform', `rotate(${((t / 60) * 30) % 360})`);
+    hh.setAttribute('transform', `rotate(${(Math.floor(t / 60) % 12) * 30})`);
     mh.setAttribute('transform', `rotate(${(t % 60) * 6})`);
   }
   render();
@@ -96,16 +98,11 @@ export function createClock({ h = 12, m = 0, interactive = false, step = 5, minu
       const { a } = angleOf(ev);
       const before = t;
       if (dragging === 'm') {
-        const oldM = t % 60;
-        let nm = Math.round(a / 6 / step) * step % 60;
-        let delta = nm - oldM;
-        if (delta > 30) delta -= 60;
-        if (delta < -30) delta += 60;
-        t = (t + delta + 720) % 720;
+        const nm = (Math.round(a / 6 / step) * step) % 60;
+        t = Math.floor(t / 60) * 60 + nm;
       } else {
-        const m = t % 60;
-        const nh = ((Math.round(a / 30 - m / 60) % 12) + 12) % 12;
-        t = nh * 60 + m;
+        const nh = Math.round(a / 30) % 12;
+        t = nh * 60 + (t % 60);
       }
       if (t !== before) { render(); sfx.tick(); onChange?.(api.get()); }
     };

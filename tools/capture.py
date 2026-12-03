@@ -81,7 +81,7 @@ async def main():
                     await pg.mouse.move(cx + math.sin(math.radians(angle))*R*r, cy - math.cos(math.radians(angle))*R*r)
                     await pg.mouse.down(); await pg.mouse.up()
                 await tap(mi * 6, 0.75)
-                await tap((h % 12 + mi/60) * 30, 0.3)
+                await tap((h % 12) * 30, 0.3)
                 await pg.click('[data-check]'); await pg.wait_for_timeout(400)
                 if not await pg.locator('.sheet--good.is-open').count():
                     await pg.click('[data-check]'); await pg.wait_for_timeout(400)

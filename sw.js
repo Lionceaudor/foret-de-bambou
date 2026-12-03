@@ -3,7 +3,7 @@
 const VERSION = 'v1';
 const CACHE = `foret-bambou-${VERSION}`;
 const FILES = [
-  './', 'index.html', 'manifest.webmanifest', 'css/style.css',
+  './', 'index.html', 'manifest.webmanifest', 'css/style.css', 'css/herbe.svg',
   'fonts/baloo2.woff2', 'fonts/nunito.woff2',
   'js/app.js', 'js/store.js', 'js/sound.js', 'js/confetti.js', 'js/mahana.js', 'js/ui.js', 'js/badges.js',
   'js/heure/clock.js', 'js/heure/format.js', 'js/heure/levels.js', 'js/heure/game.js',

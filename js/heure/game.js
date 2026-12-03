@@ -115,7 +115,7 @@ export function renderGame(root, level, p, nav) {
     let start = { h: q.h, m: q.m };
     if (isSet) {
       do { start = { h: 1 + Math.floor(Math.random() * 12), m: Math.floor(Math.random() * 12) * 5 }; }
-      while ((start.h === q.h && start.m === q.m) || Math.abs(((start.h % 12) * 5 + start.m / 12) - start.m) < 8 || start.m === q.m);
+      while ((start.h === q.h && start.m === q.m) || Math.min(Math.abs((start.h % 12) * 5 - start.m), 60 - Math.abs((start.h % 12) * 5 - start.m)) < 10 || start.m === q.m);
     }
     stage.dataset.target = `${q.h}:${q.m}`;
     const clock = createClock({
