@@ -3,9 +3,9 @@
 
 const KEY = 'foret-bambou-v1';
 
-const defaultState = () => ({ version: 1, profiles: [], currentId: null, muted: false });
+const defaultState = () => ({ version: 2, profiles: [], currentId: null, muted: false });
 
-let state = load();
+let state = migrate(load());
 let syncAdapter = null;
 
 function load() {
@@ -15,6 +15,23 @@ function load() {
   } catch {
     return defaultState();
   }
+}
+
+// Mises à jour des données déjà enregistrées (la progression est toujours conservée)
+function migrate(st) {
+  const v = st.version || 1;
+  if (v < 2) {
+    // v2 (déc. 2026) : pièces remises à 30 pour tous (le bouton Valider pouvait en donner à l'infini),
+    // ajout de la couleur du pelage de Mahana
+    st.profiles.forEach((p) => {
+      p.coins = 30;
+      p.fur = p.fur || 'noir';
+      if (!p.owned.includes('noir')) p.owned.push('noir');
+    });
+  }
+  st.version = 2;
+  try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* ignore */ }
+  return st;
 }
 
 export function save() {
@@ -39,8 +56,9 @@ export function newProfile(name, avatar) {
     coins: 0,
     levels: {},          // { idNiveau: { stars, plays } }
     badges: [],          // ids des badges gagnés
-    owned: ['feuille'],  // accessoires de Mahana achetés
+    owned: ['feuille', 'noir'],  // accessoires et pelages de Mahana achetés
     wearing: 'feuille',
+    fur: 'noir',
     stats: { correct: 0, wrong: 0, recovered: 0, videos: 0, rounds: 0, perfect: 0, seconds: 0 },
     createdAt: Date.now(),
   };

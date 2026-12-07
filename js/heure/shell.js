@@ -23,7 +23,7 @@ export function gameShell(root, level, p, nav, replay) {
       <span data-coins>${coinsHTML(p.coins)}</span>
     </header>
     <div class="talk talk--game">
-      <div data-mahana>${mahanaSVG({ mood: 'happy', accessory: p.wearing, size: 76 })}</div>
+      <div data-mahana>${mahanaSVG({ mood: 'happy', accessory: p.wearing, fur: p.fur, size: 76 })}</div>
       <div class="bubble" data-bubble></div>
     </div>
     <div class="goal" data-goal></div>
@@ -37,7 +37,7 @@ export function gameShell(root, level, p, nav, replay) {
     $,
     earned: 0,
     t0: Date.now(),
-    setMood(mood) { $('[data-mahana]').innerHTML = mahanaSVG({ mood, accessory: p.wearing, size: 76 }); },
+    setMood(mood) { $('[data-mahana]').innerHTML = mahanaSVG({ mood, accessory: p.wearing, fur: p.fur, size: 76 }); },
     say(html) { const b = $('[data-bubble]'); b.innerHTML = nb(html); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); },
     goal(html) { $('[data-goal]').innerHTML = `<span class="goal__icon">🎯</span><span>${nb(html)}</span>`; },
     progress(f) { $('.progress__bar').style.width = `${Math.min(1, f) * 100}%`; },
@@ -90,7 +90,7 @@ function renderEnd(root, level, p, nav, replay, { stars, earned, bonus, fresh, i
   const nextLevel = LEVELS[idx + 1];
   root.innerHTML = `
   <div class="screen end">
-    <div class="end__mahana">${mahanaSVG({ mood: 'cheer', accessory: p.wearing, size: 150 })}</div>
+    <div class="end__mahana">${mahanaSVG({ mood: 'cheer', accessory: p.wearing, fur: p.fur, size: 150 })}</div>
     <h1 class="end__title">Niveau terminé !</h1>
     <div class="end__stars">${[0, 1, 2].map((i) => `<span class="star star--big" data-s="${i}">★</span>`).join('')}</div>
     <p class="end__msg">${nb(msg)}</p>

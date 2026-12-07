@@ -301,6 +301,7 @@ small { font-weight: 600; }
 .item.is-on { border-color: var(--forest); background: #eaf7e1; }
 .item.is-poor { opacity: 0.65; }
 .item__emoji { font-size: 2.4rem; }
+.item__swatch { width: 46px; height: 46px; margin: 4px 0; border-radius: 50%; background: radial-gradient(circle at 34% 44%, var(--dark) 0 17%, transparent 18%), radial-gradient(circle at 66% 44%, var(--dark) 0 17%, transparent 18%), var(--face); box-shadow: -14px -16px 0 -9px var(--dark), 14px -16px 0 -9px var(--dark), 0 0 0 3px #e3dbcf; }
 .item__name { font-weight: 800; text-align: center; line-height: 1.15; }
 .item__price { background: #fff6d8; border-radius: 999px; padding: 2px 10px; margin-top: 4px; font-weight: 800; }
 .badge { background: rgba(255, 255, 255, 0.6); border-radius: 18px; padding: 12px; text-align: center; display: flex; flex-direction: column; gap: 4px; border: 3px dashed #d4cbbd; }

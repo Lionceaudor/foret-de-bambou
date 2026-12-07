@@ -21,12 +21,11 @@ export function renderLesson(root, level, p, nav) {
       ${coinsHTML(p.coins)}
     </header>
     <div class="talk">
-      ${mahanaSVG({ mood: 'happy', accessory: p.wearing, size: 84 })}
+      ${mahanaSVG({ mood: 'happy', accessory: p.wearing, fur: p.fur, size: 84 })}
       <div class="bubble">Aujourd'hui, on apprend : <b>${esc(level.subtitle)}</b> !</div>
     </div>
     <div class="lesson__cards"></div>
-    <h2 class="section-title">Revoir la leçon en vidéo</h2>
-    ${videoCard(level.video)}
+    ${level.video ? `<h2 class="section-title">Revoir la leçon en vidéo</h2>${videoCard(level.video)}` : ''}
     <div class="sticky-cta"><button class="btn btn--big btn--block" data-play>C'est parti ! 🎮</button></div>
   </div>`;
 
@@ -53,7 +52,8 @@ export function renderLesson(root, level, p, nav) {
   });
 
   root.querySelector('[data-back]').onclick = () => { sfx.tap(); nav('#/monde/heure'); };
-  root.querySelector('[data-video]').onclick = () => { sfx.tap(); openVideo(level.video, p); };
+  const vid = root.querySelector('[data-video]');
+  if (vid) vid.onclick = () => { sfx.tap(); openVideo(level.video, p); };
   root.querySelector('[data-play]').onclick = () => { sfx.tap(); nav(`#/jeu/${level.id}`); };
 }
 
@@ -87,6 +87,7 @@ function renderQuiz(root, level, p, nav, replay) {
 
   function ask(q) {
     let attempts = 0;
+    let over = false; // une fois la bonne réponse trouvée (ou montrée), on ne peut plus valider
     S.setMood('happy');
     const stage = $('[data-stage]');
     const answers = $('[data-answers]');
@@ -131,11 +132,16 @@ function renderQuiz(root, level, p, nav, replay) {
         ? `Mahana fait ça à <b class="goal__time">${esc(q.prompt)}</b> : place les aiguilles !`
         : `Place les aiguilles sur <b class="goal__time">${esc(q.prompt)}</b>`));
       answers.innerHTML = `<p class="hint-line">Fais tourner les aiguilles avec ton doigt 👆</p><button class="btn btn--big btn--block" data-check>Valider ✔</button>`;
-      $('[data-check]').onclick = () => {
+      const check = $('[data-check]');
+      check.onclick = () => {
+        if (over) return;
         const a = clock.get();
-        if (a.h === q.h && a.m === q.m) return success(q, attempts, () => clock.lock(), $('[data-check]'));
+        if (a.h === q.h && a.m === q.m) {
+          over = true;
+          return success(q, attempts, () => { clock.lock(); check.disabled = true; }, check);
+        }
         attempts++;
-        fail(q, attempts, a, clock, () => { clock.set(q.h, q.m); clock.lock(); $('[data-check]').disabled = true; });
+        fail(q, attempts, a, clock, () => { over = true; clock.set(q.h, q.m); clock.lock(); check.disabled = true; });
       };
     } else {
       S.goal(q.goal || (q.scene ? `C'est <b>${q.scene.moment}</b>. Quelle heure est-il ?` : 'Quelle heure est-il ?'));
@@ -144,8 +150,10 @@ function renderQuiz(root, level, p, nav, replay) {
       const opts = [...answers.querySelectorAll('.option')];
       opts.forEach((btn, i) => {
         btn.onclick = () => {
+          if (over) return;
           const o = order[i];
           if (o.correct) {
+            over = true;
             btn.classList.add('is-good');
             opts.forEach((b) => (b.disabled = true));
             return success(q, attempts, null, btn);
@@ -153,6 +161,7 @@ function renderQuiz(root, level, p, nav, replay) {
           attempts++;
           btn.classList.add('is-bad'); btn.disabled = true;
           fail(q, attempts, o, clock, () => {
+            over = true;
             opts.forEach((b, j) => { b.disabled = true; if (order[j].correct) b.classList.add('is-good'); });
           });
         };
@@ -191,7 +200,7 @@ function renderQuiz(root, level, p, nav, replay) {
     if (requeued < 2) { queue.push(q); requeued++; }
     else { done++; S.progress(done / total); }
     S.sheet('reveal', '<span>On la retient ensemble !</span>', [
-      { label: '📺 Revoir avec Maître Lucas', ghost: true, fn: () => openVideo(level.video, p) },
+      ...(level.video ? [{ label: '📺 Revoir avec Maître Lucas', ghost: true, fn: () => openVideo(level.video, p) }] : []),
       { label: 'Continuer ➜', fn: next },
     ]);
   }

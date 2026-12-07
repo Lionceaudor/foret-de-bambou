@@ -1,7 +1,7 @@
 // La Forêt de Bambou — point d'entrée, navigation et écrans principaux.
 import * as store from './store.js';
 import { sfx } from './sound.js';
-import { mahanaSVG, ACCESSORIES } from './mahana.js';
+import { mahanaSVG, ACCESSORIES, FURS } from './mahana.js';
 import { LEVELS } from './heure/levels.js';
 import { renderLesson, renderGame } from './heure/game.js';
 import { BADGES, checkBadges } from './badges.js';
@@ -154,7 +154,7 @@ function renderHome(p) {
   <div class="screen home">
     ${header(p)}
     <div class="talk">
-      ${mahanaSVG({ mood: 'happy', accessory: p.wearing, size: 100 })}
+      ${mahanaSVG({ mood: 'happy', accessory: p.wearing, fur: p.fur, size: 100 })}
       <div class="bubble">${hello} <b>${esc(p.name)}</b> ! 🌿<br>Où allons-nous aujourd'hui ?</div>
     </div>
     <div class="worlds">
@@ -217,7 +217,7 @@ function renderMap(p) {
             <span class="node__emoji">${l.soon || !unlocked ? '🔒' : l.emoji}</span>
           </button>
           <div class="node__label node__label--${side}"><b>${i + 1}. ${esc(l.title)}</b>${l.soon ? '<small>Bientôt !</small>' : starsHTML(st)}</div>
-          ${i === currentIdx ? `<div class="node__mahana">${mahanaSVG({ mood: 'happy', accessory: p.wearing, size: 58 })}</div>` : ''}
+          ${i === currentIdx ? `<div class="node__mahana">${mahanaSVG({ mood: 'happy', accessory: p.wearing, fur: p.fur, size: 58 })}</div>` : ''}
         </div>`;
       }).join('')}
     </div>
@@ -235,7 +235,20 @@ function renderMap(p) {
 
 // ---------- Garde-robe de Mahana ----------
 
-function renderShop(p, preview = p.wearing) {
+function renderShop(p, preview = {}) {
+  const look = { acc: preview.acc || p.wearing, fur: preview.fur || p.fur };
+  const card = (a) => {
+    const owned = p.owned.includes(a.id);
+    const wearing = a.kind === 'fur' ? p.fur === a.id : p.wearing === a.id;
+    const icon = a.kind === 'fur'
+      ? `<span class="item__swatch" style="--dark:${a.dark};--face:${a.face}"></span>`
+      : `<span class="item__emoji">${a.emoji}</span>`;
+    return `<button class="item ${wearing ? 'is-on' : ''} ${!owned && p.coins < a.price ? 'is-poor' : ''}" data-item="${a.id}">
+      ${icon}
+      <span class="item__name">${esc(a.name)}</span>
+      <span class="item__price">${wearing ? 'Porté ✔' : owned ? 'Mettre' : `🪙 ${a.price}`}</span>
+    </button>`;
+  };
   root.innerHTML = `
   <div class="screen shop">
     <header class="topbar">
@@ -243,40 +256,37 @@ function renderShop(p, preview = p.wearing) {
       <h1 class="topbar__title">🎀 Garde-robe</h1>
       ${coinsHTML(p.coins)}
     </header>
-    <div class="shop__stage">${mahanaSVG({ mood: 'cheer', accessory: preview, size: 170 })}</div>
+    <div class="shop__stage">${mahanaSVG({ mood: 'cheer', accessory: look.acc, fur: look.fur, size: 170 })}</div>
     <p class="center muted">Gagne des pièces 🪙 en jouant pour habiller Mahana !</p>
-    <div class="shop__grid">
-      ${ACCESSORIES.map((a) => {
-        const owned = p.owned.includes(a.id);
-        const wearing = p.wearing === a.id;
-        return `<button class="item ${wearing ? 'is-on' : ''} ${!owned && p.coins < a.price ? 'is-poor' : ''}" data-item="${a.id}">
-          <span class="item__emoji">${a.emoji}</span>
-          <span class="item__name">${esc(a.name)}</span>
-          <span class="item__price">${wearing ? 'Porté ✔' : owned ? 'Mettre' : `🪙 ${a.price}`}</span>
-        </button>`;
-      }).join('')}
-    </div>
+    <h2 class="section-title">🎨 Couleur du pelage</h2>
+    <div class="shop__grid">${FURS.map(card).join('')}</div>
+    <h2 class="section-title">🎀 Accessoires</h2>
+    <div class="shop__grid">${ACCESSORIES.map(card).join('')}</div>
   </div>`;
   root.querySelector('[data-back]').onclick = () => { sfx.tap(); nav('#/accueil'); };
   root.querySelectorAll('[data-item]').forEach((b) => (b.onclick = async () => {
-    const a = ACCESSORIES.find((x) => x.id === b.dataset.item);
+    const a = [...FURS, ...ACCESSORIES].find((x) => x.id === b.dataset.item);
+    const wear = () => { if (a.kind === 'fur') p.fur = a.id; else p.wearing = a.id; };
+    const prev = a.kind === 'fur' ? { fur: a.id } : { acc: a.id };
+    const y = scrollY;
+    const redraw = (pv) => { renderShop(p, pv); scrollTo(0, y); };
     if (p.owned.includes(a.id)) {
-      sfx.tap(); p.wearing = a.id; store.save(); return renderShop(p);
+      sfx.tap(); wear(); store.save(); return redraw();
     }
     if (p.coins < a.price) {
       sfx.oops();
-      renderShop(p, a.id); // aperçu
+      redraw(prev); // aperçu
       await confirmDialog(`Il te faut encore <b>${a.price - p.coins} 🪙</b> pour ${esc(a.name.toLowerCase())}.<br>Joue encore un peu, tu vas y arriver ! 💪`, 'D\'accord', 'Retour');
-      return renderShop(p);
+      return redraw();
     }
-    renderShop(p, a.id);
+    redraw(prev);
     if (await confirmDialog(`Offrir <b>${esc(a.name.toLowerCase())}</b> à Mahana pour <b>${a.price} 🪙</b> ?`, 'Oui ! 🎁', 'Non')) {
-      p.coins -= a.price; p.owned.push(a.id); p.wearing = a.id;
+      p.coins -= a.price; p.owned.push(a.id); wear();
       const fresh = checkBadges(p);
       store.save(); sfx.win(); confetti({ count: 90 });
-      renderShop(p);
+      redraw();
       showBadges(fresh);
-    } else renderShop(p);
+    } else redraw();
   }));
 }
 

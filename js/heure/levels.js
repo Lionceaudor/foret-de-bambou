@@ -14,9 +14,9 @@ const H_ = '<span class="tag tag--h">petite aiguille orange</span>';
 const M_ = '<span class="tag tag--m">grande aiguille bleue</span>';
 
 // Vidéos de Maître Lucas (YouTube, intégrées en mode « sans cookies »)
+// Règle : pas de vidéo de plus de 10 min (« Savoir lire l'heure », jK_HKdDkLvM, 29 min, retirée le 07/12/2026)
 export const VIDEOS = {
   pleines: { id: 'hyINRBm1YbU', title: 'Les heures pleines' },
-  lire: { id: 'jK_HKdDkLvM', title: "Savoir lire l'heure" },
   moins: { id: 'Nih5-36Vzrw', title: 'Lire les heures : moins le quart, moins dix…' },
   minutes: { id: '20QU8x3ElAs', title: 'Lire les heures : les minutes' },
   apresmidi: { id: 'x8MPr2cyUIU', title: "Lire les heures de l'après-midi" },
@@ -50,7 +50,6 @@ export const LEVELS = [
   },
   {
     id: 'heure-2', emoji: '🌼', title: 'Les demi-heures', subtitle: '« et demie »',
-    video: VIDEOS.lire,
     lesson: [
       { text: `Quand la ${M_} est en bas, sur le <b>6</b>, elle a fait <b>la moitié du tour</b>.<br>Il est <b>4 h 30</b>, on dit aussi <b>4 heures et demie</b>.`, clock: { h: 4, m: 30 } },
       { text: `La ${H_} est sur le <b>4</b> : ce sont les heures.<br>La ${M_} est sur le <b>6</b> : la demie !` },
@@ -110,7 +109,6 @@ export const LEVELS = [
   },
   {
     id: 'heure-7', emoji: '⏰', title: 'Horloge et réveil', subtitle: 'Le jeu de memory', game: 'memory',
-    video: VIDEOS.lire,
     lesson: [
       { text: `Un <b>réveil digital</b> affiche l'heure avec des chiffres :<br>d'abord les <b>heures</b>, puis les <b>minutes</b>.`, clock: { h: 8, m: 45 }, digital: { h: 8, m: 45 } },
       { text: `L'après-midi, le réveil affiche 13, 14, 15…<br><b>15:45</b>, c'est la même heure que <b>3 h 45</b> sur l'horloge !`, clock: { h: 3, m: 45 }, digital: { h: 15, m: 45 } },

@@ -1,6 +1,7 @@
 // Mahana, le petit panda mascotte — dessiné en SVG.
 // mood : 'happy' | 'cheer' | 'think' | 'cheerup' (encourage après une erreur) | 'sleep'
 
+// Catalogue de la garde-robe : kind 'acc' = accessoire, kind 'fur' = couleur du pelage
 export const ACCESSORIES = [
   { id: 'feuille', name: 'Feuille de bambou', price: 0, emoji: '🍃' },
   { id: 'noeud', name: 'Joli nœud', price: 20, emoji: '🎀' },
@@ -8,7 +9,24 @@ export const ACCESSORIES = [
   { id: 'lunettes', name: 'Lunettes rondes', price: 60, emoji: '👓' },
   { id: 'chapeau', name: 'Chapeau de paille', price: 80, emoji: '👒' },
   { id: 'couronne', name: 'Couronne dorée', price: 150, emoji: '👑' },
-];
+  { id: 'casquette', name: 'Casquette', price: 30, emoji: '🧢' },
+  { id: 'soleil', name: 'Lunettes de soleil', price: 50, emoji: '🕶️' },
+  { id: 'bonnet', name: 'Bonnet à pompon', price: 70, emoji: '🧶' },
+  { id: 'casque', name: 'Casque de musique', price: 100, emoji: '🎧' },
+  { id: 'licorne', name: 'Corne de licorne', price: 200, emoji: '🦄' },
+].map((a) => ({ kind: 'acc', ...a }));
+
+// Couleurs du pelage : dark = taches/oreilles, inner = intérieur des oreilles, face = visage
+export const FURS = [
+  { id: 'noir', name: 'Panda noir et blanc', price: 0, dark: '#2f2a2a', inner: '#6d5f5f', face: '#fff', line: '#e8e2dc' },
+  { id: 'brun', name: 'Panda brun', price: 50, dark: '#6b4a3a', inner: '#a07f6b', face: '#fbf3ea', line: '#eadcc9' },
+  { id: 'roux', name: 'Panda roux', price: 80, dark: '#b5532a', inner: '#e3925f', face: '#fff4e6', line: '#f0d9bf' },
+  { id: 'rose', name: 'Panda rose', price: 120, dark: '#d1608f', inner: '#f3a6c4', face: '#fff', line: '#f6dbe6' },
+  { id: 'nuit', name: 'Panda bleu nuit', price: 160, dark: '#3b4b8c', inner: '#7f8fd0', face: '#f3f5ff', line: '#dde2f5' },
+  { id: 'or', name: 'Panda doré', price: 250, dark: '#b8860b', inner: '#e8c25a', face: '#fffbea', line: '#f2e3b0' },
+].map((f) => ({ kind: 'fur', ...f }));
+
+export const furOf = (id) => FURS.find((f) => f.id === id) || FURS[0];
 
 const INK = '#2f2a2a';
 
@@ -79,18 +97,50 @@ function accessory(id) {
       return `<g transform="translate(0 -4)">
         <path d="M66 46 L62 12 L82 30 L100 6 L118 30 L138 12 L134 46 Z" fill="#ffd54f" stroke="#f9a825" stroke-width="3" stroke-linejoin="round"/>
         <circle cx="100" cy="32" r="5" fill="#e91e63"/><circle cx="80" cy="38" r="4" fill="#42a5f5"/><circle cx="120" cy="38" r="4" fill="#66bb6a"/></g>`;
+    case 'casquette':
+      return `<g>
+        <path d="M58 52 Q60 12 100 12 Q140 12 142 52 Z" fill="#42a5f5" stroke="#1565c0" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M100 12 L100 52" stroke="#1565c0" stroke-width="2"/>
+        <circle cx="100" cy="12" r="5" fill="#1565c0"/>
+        <path d="M56 50 Q30 50 22 62 Q50 64 80 54 Z" fill="#1e88e5" stroke="#1565c0" stroke-width="3" stroke-linejoin="round"/></g>`;
+    case 'soleil':
+      return `<g stroke="#212121" stroke-width="4">
+        <path d="M54 82 H92 Q92 108 73 108 Q54 108 54 82 Z" fill="#37474f"/>
+        <path d="M108 82 H146 Q146 108 127 108 Q108 108 108 82 Z" fill="#37474f"/>
+        <path d="M92 86 Q100 80 108 86 M54 84 L36 78 M146 84 L164 78" fill="none"/>
+        <path d="M62 88 L70 88" stroke="#90a4ae" stroke-width="3" stroke-linecap="round"/>
+        <path d="M116 88 L124 88" stroke="#90a4ae" stroke-width="3" stroke-linecap="round"/></g>`;
+    case 'bonnet':
+      return `<g>
+        <path d="M54 54 Q54 6 100 6 Q146 6 146 54 Z" fill="#ef5350" stroke="#c62828" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M76 12 L76 50 M100 6 L100 50 M124 12 L124 50" stroke="#e53935" stroke-width="4"/>
+        <rect x="50" y="44" width="100" height="16" rx="8" fill="#fff" stroke="#e0e0e0" stroke-width="3"/>
+        <circle cx="100" cy="6" r="11" fill="#fff" stroke="#e0e0e0" stroke-width="3"/></g>`;
+    case 'casque':
+      return `<g>
+        <path d="M34 92 Q30 22 100 20 Q170 22 166 92" fill="none" stroke="#7e57c2" stroke-width="9" stroke-linecap="round"/>
+        <rect x="20" y="78" width="24" height="40" rx="11" fill="#9575cd" stroke="#5e35b1" stroke-width="3"/>
+        <rect x="156" y="78" width="24" height="40" rx="11" fill="#9575cd" stroke="#5e35b1" stroke-width="3"/>
+        <text x="168" y="70" font-size="20" fill="#7e57c2">♪</text></g>`;
+    case 'licorne':
+      return `<g>
+        <path d="M88 44 L100 -2 L112 44 Z" fill="#fff59d" stroke="#f9a825" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M92 32 L108 26 M95 20 L106 15" stroke="#f9a825" stroke-width="2.5"/>
+        <circle cx="76" cy="42" r="7" fill="#f8bbd0"/><circle cx="124" cy="42" r="7" fill="#b3e5fc"/>
+        <circle cx="66" cy="48" r="5" fill="#e1bee7"/><circle cx="134" cy="48" r="5" fill="#c8e6c9"/></g>`;
     default:
       return '';
   }
 }
 
-export function mahanaSVG({ mood = 'happy', accessory: acc = 'feuille', size = 120, cls = '' } = {}) {
+export function mahanaSVG({ mood = 'happy', accessory: acc = 'feuille', fur = 'noir', size = 120, cls = '' } = {}) {
+  const F = furOf(fur);
   return `<svg class="mahana ${cls}" width="${size}" height="${size}" viewBox="0 0 200 200" aria-label="Mahana le panda" role="img">
-    <circle cx="48" cy="46" r="24" fill="${INK}"/><circle cx="152" cy="46" r="24" fill="${INK}"/>
-    <circle cx="50" cy="48" r="11" fill="#6d5f5f"/><circle cx="150" cy="48" r="11" fill="#6d5f5f"/>
-    <ellipse cx="100" cy="102" rx="76" ry="68" fill="#fff" stroke="#e8e2dc" stroke-width="3"/>
-    <ellipse cx="72" cy="94" rx="19" ry="24" transform="rotate(-28 72 94)" fill="${INK}"/>
-    <ellipse cx="128" cy="94" rx="19" ry="24" transform="rotate(28 128 94)" fill="${INK}"/>
+    <circle cx="48" cy="46" r="24" fill="${F.dark}"/><circle cx="152" cy="46" r="24" fill="${F.dark}"/>
+    <circle cx="50" cy="48" r="11" fill="${F.inner}"/><circle cx="150" cy="48" r="11" fill="${F.inner}"/>
+    <ellipse cx="100" cy="102" rx="76" ry="68" fill="${F.face}" stroke="${F.line}" stroke-width="3"/>
+    <ellipse cx="72" cy="94" rx="19" ry="24" transform="rotate(-28 72 94)" fill="${F.dark}"/>
+    <ellipse cx="128" cy="94" rx="19" ry="24" transform="rotate(28 128 94)" fill="${F.dark}"/>
     ${eyes(mood)}
     <ellipse cx="100" cy="111" rx="10" ry="7" fill="${INK}"/>
     <ellipse cx="97" cy="109" rx="3" ry="1.8" fill="#6d5f5f"/>

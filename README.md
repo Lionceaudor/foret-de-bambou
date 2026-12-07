@@ -17,8 +17,8 @@ python3 -m http.server 8765
   6. matin ou après-midi (24 h) · 7. memory horloge ↔ réveil · 8. la journée de Mahana (ranger dans l'ordre)
   9. les durées (heure de fin, durée entre deux heures, placer l'heure de fin, conversions h/min/s/jour)
 - Vidéos de **Maître Lucas** intégrées via le lecteur YouTube officiel (`youtube-nocookie.com`) :
-  dans chaque leçon, et en aide après 2 erreurs.
-- Gamification : étoiles (1 à 3, jamais 0), pièces, garde-robe de Mahana, badges, confettis.
+  dans chaque leçon, et en aide après 2 erreurs. Règle : aucune vidéo de plus de 10 min.
+- Gamification : étoiles (1 à 3, jamais 0), pièces, garde-robe de Mahana (11 accessoires + 6 couleurs de pelage), badges, confettis.
   Pas de chrono, pas de « game over » : indices progressifs puis solution expliquée.
 - Plusieurs profils ; progression stockée dans le navigateur (`localStorage`),
   synchro NAS prévue via `setSyncAdapter()` dans `js/store.js`.
