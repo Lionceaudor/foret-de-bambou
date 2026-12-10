@@ -9,10 +9,10 @@ export const WORLDS = [
     levels: HEURE, lesson: heure.renderLesson, game: heure.renderGame },
   { id: 'anglais', emoji: '🧭', name: 'Le Sentier de la Découverte', topic: 'Anglais', color: '#ef8f7a', open: true,
     levels: ANGLAIS, chapters: CH_ANGLAIS, lesson: anglais.renderLesson, game: anglais.renderGame },
-  { id: 'tables', emoji: '🍄', name: 'Le Bois des Multiplications', topic: 'Tables de multiplication', color: '#ffb74d' },
+  { id: 'tables', emoji: '🍄', name: 'Le Bois des Multiplications', topic: 'Tables de multiplication', short: 'Tables', color: '#ffb74d' },
   { id: 'monnaie', emoji: '🌰', name: 'Le Marché des Écureuils', topic: 'La monnaie', color: '#a1887f' },
   { id: 'conjugaison', emoji: '🦋', name: 'Le Jardin des Verbes', topic: 'Conjugaison', color: '#ba68c8' },
-  { id: 'mesures', emoji: '🌊', name: 'La Rivière des Mesures', topic: 'Longueurs, masses, contenances', color: '#4fc3f7' },
+  { id: 'mesures', emoji: '🌊', name: 'La Rivière des Mesures', topic: 'Longueurs, masses, contenances', short: 'Mesures', color: '#4fc3f7' },
 ];
 
 // Chaque niveau connaît son monde et le niveau suivant de son chapitre

@@ -1,4 +1,25 @@
-// Brouillon : les amis de Mahana, dessinés dans le même style que lui (tête ronde, grands yeux, joues roses).
+// Les amis de Mahana : ils se gagnent en apprenant (étoiles, mondes finis, badges, régularité), pas avec des pièces.
+// Dessinés dans le même style que Mahana (tête ronde, grands yeux, joues roses).
+import { LEVELS as HEURE } from './heure/levels.js';
+import { LEVELS as ANGLAIS, CHAPTERS } from './anglais/levels.js';
+import { BADGES } from './badges.js';
+import { totalStars } from './store.js';
+
+const playable = (L) => L.filter((l) => !l.soon);
+const done = (p, L) => playable(L).filter((l) => p.levels[l.id]?.stars).length;
+const chaptersDone = (p) => CHAPTERS.filter((c) => ANGLAIS.filter((l) => l.chapter === c.id && !l.soon).every((l) => p.levels[l.id]?.stars)).length;
+// progrès vers le déblocage : [valeur, objectif, unité]
+const PROGRESS = {
+  bao: (p) => [totalStars(p), 10, '⭐'],
+  lani: (p) => [totalStars(p), 25, '⭐'],
+  hina: (p) => [done(p, HEURE), playable(HEURE).length, 'niveaux'],
+  nalu: (p) => [totalStars(p), 40, '⭐'],
+  momo: (p) => [chaptersDone(p), CHAPTERS.length, 'chapitres'],
+  poe: (p) => [p.badges.length, 6, 'badges'],
+  vai: (p) => [(p.days || []).length, 7, 'jours'],
+  koa: (p) => [totalStars(p), 80, '⭐'],
+  ahi: (p) => [p.badges.length, BADGES.length, 'badges'],
+};
 const INK = '#2f2a2a';
 
 const eye = (cx, cy = 91, r = 9.5, iris = INK) => `
@@ -136,7 +157,22 @@ export const AMIS = [
   },
 ];
 
-export function amiSVG(a, size = 100, locked = false) {
-  return `<svg width="${size}" height="${size}" viewBox="0 0 200 200" role="img" aria-label="${a.name}"
-    ${locked ? 'style="filter:brightness(0) opacity(.18)"' : ''}>${a.svg()}</svg>`;
+export const amiOf = (id) => AMIS.find((a) => a.id === id);
+
+export function amiSVG(a, size = 100, { locked = false, cls = '' } = {}) {
+  return `<svg class="ami ${cls} ${locked ? 'ami--locked' : ''}" width="${size}" height="${size}" viewBox="0 0 200 200" overflow="visible" role="img" aria-label="${locked ? 'Ami secret' : `${a.name}, ${a.animal}`}">${a.svg()}</svg>`;
+}
+
+export function amiProgress(p, a) {
+  const [n, goal, unit] = PROGRESS[a.id](p);
+  return { n: Math.min(n, goal), goal, unit, ok: n >= goal };
+}
+
+// Renvoie les amis nouvellement gagnés (et les enregistre)
+export function checkAmis(p) {
+  p.amis = p.amis || [];
+  const fresh = AMIS.filter((a) => !p.amis.includes(a.id) && amiProgress(p, a).ok);
+  fresh.forEach((a) => p.amis.push(a.id));
+  if (fresh.length && !p.friend) p.friend = fresh[0].id; // le premier ami accompagne Mahana tout de suite
+  return fresh;
 }

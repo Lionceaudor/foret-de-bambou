@@ -5,7 +5,7 @@ import { gameShell, PRAISE, GO, AGAIN, pick } from '../shell.js';
 import { renderMemory } from './memory.js';
 import { renderOrder } from './order.js';
 import { fmtDur } from './durees.js';
-import { mahanaSVG } from '../mahana.js';
+import { mahanaSVG, look } from '../mahana.js';
 import { sfx } from '../sound.js';
 import { save } from '../store.js';
 import { esc, openVideo, videoCard, coinsHTML } from '../ui.js';
@@ -21,7 +21,7 @@ export function renderLesson(root, level, p, nav) {
       ${coinsHTML(p.coins)}
     </header>
     <div class="talk">
-      ${mahanaSVG({ mood: 'happy', accessory: p.wearing, fur: p.fur, size: 84 })}
+      ${mahanaSVG({ mood: 'happy', ...look(p), size: 84 })}
       <div class="bubble">Aujourd'hui, on apprend : <b>${esc(level.subtitle)}</b> !</div>
     </div>
     <div class="lesson__cards"></div>

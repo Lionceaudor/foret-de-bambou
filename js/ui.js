@@ -2,6 +2,7 @@
 import { sfx } from './sound.js';
 import { save } from './store.js';
 import { confetti } from './confetti.js';
+import { amiSVG } from './amis.js';
 
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -60,6 +61,58 @@ export function showBadges(badges) {
         <p>${esc(b.desc)}</p>
         <button class="btn btn--block" data-close>Super !</button>
       </div>`, { onClose: () => showBadges(badges.slice(1)).then(resolve) });
+  });
+}
+
+// Un nouvel ami rejoint Mahana
+export function showAmis(amis) {
+  if (!amis.length) return Promise.resolve();
+  return new Promise((resolve) => {
+    const a = amis[0];
+    sfx.badge();
+    confetti({ count: 90 });
+    modal(`<div class="badge-pop">
+        <div class="badge-pop__title">Un nouvel ami !</div>
+        <div class="badge-pop__ami">${amiSVG(a, 150)}</div>
+        <div class="badge-pop__name">${esc(a.name)}, ${esc(a.animal)}</div>
+        <p>${esc(a.name)} veut jouer avec Mahana !<br><small>${esc(a.fact)}</small></p>
+        <button class="btn btn--block" data-close>Bienvenue ${esc(a.name)} ! 🐾</button>
+      </div>`, { onClose: () => showAmis(amis.slice(1)).then(resolve) });
+  });
+}
+
+// Code parent : un calcul trop difficile pour un enfant de CE2, tapé sur un pavé de chiffres.
+// Renvoie true si le parent a donné la bonne réponse.
+export function parentGate(why) {
+  return new Promise((resolve) => {
+    let a, b, typed = '', ok = false;
+    const m = modal(`<div class="gate">
+        <div class="gate__title">🔒 Code parent</div>
+        <p class="gate__why">${why}</p>
+        <div class="gate__q" data-q></div>
+        <div class="gate__screen" data-screen></div>
+        <div class="gate__pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '⌫', 0, 'OK'].map((k) => `<button class="gate__key ${k === 'OK' ? 'is-ok' : ''}" data-k="${k}">${k}</button>`).join('')}</div>
+        <button class="btn btn--ghost btn--block" data-close>Annuler</button>
+      </div>`, { onClose: () => resolve(ok) });
+    const q = m.el.querySelector('[data-q]'), screen = m.el.querySelector('[data-screen]');
+    const ask = () => {
+      a = 12 + Math.floor(Math.random() * 18); b = 12 + Math.floor(Math.random() * 8); typed = '';
+      q.innerHTML = `Combien font <b>${a} × ${b}</b> ?`; screen.textContent = '';
+    };
+    ask();
+    m.el.querySelectorAll('[data-k]').forEach((btn) => (btn.onclick = () => {
+      const k = btn.dataset.k;
+      sfx.tap();
+      if (k === '⌫') typed = typed.slice(0, -1);
+      else if (k === 'OK') {
+        if (Number(typed) === a * b) { ok = true; m.close(); return; }
+        sfx.oops();
+        screen.classList.remove('shake'); void screen.offsetWidth; screen.classList.add('shake');
+        setTimeout(ask, 500);
+        return;
+      } else if (typed.length < 4) typed += k;
+      screen.textContent = typed;
+    }));
   });
 }
 

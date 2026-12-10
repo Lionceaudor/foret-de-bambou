@@ -1,9 +1,9 @@
 // Badges : on récompense autant la persévérance que la réussite.
 import { LEVELS } from './heure/levels.js';
 import { LEVELS as ANGLAIS, CHAPTERS } from './anglais/levels.js';
-import { ACCESSORIES, FURS } from './mahana.js';
+import { findItem } from './mahana.js';
 
-const bought = (p) => p.owned.filter((id) => ([...ACCESSORIES, ...FURS].find((a) => a.id === id)?.price || 0) > 0);
+const bought = (p) => p.owned.filter((id) => (findItem(id)?.price || 0) > 0);
 
 export const BADGES = [
   { id: 'premier-pas', emoji: '🌱', name: 'Première pousse', desc: 'Terminer un premier niveau', test: (p) => Object.keys(p.levels).length >= 1 },
