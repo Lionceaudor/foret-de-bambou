@@ -2,7 +2,7 @@
 import * as store from './store.js';
 import { sfx } from './sound.js';
 import { mahanaSVG, look, TABS, CATALOG, findItem } from './mahana.js';
-import { isNoel, dodos, garlandHTML, snowHTML, startMusic, stopMusic } from './noel.js';
+import { isNoel, dodos, garlandHTML, snowHTML } from './noel.js';
 import { AMIS, amiOf, amiSVG, amiProgress, checkAmis } from './amis.js';
 import { WORLDS, world, findLevel, isUnlocked } from './worlds.js';
 import { BADGES, checkBadges } from './badges.js';
@@ -21,7 +21,6 @@ function route() {
   const p = store.current();
   const [, page, arg] = hash.split('/');
   window.scrollTo(0, 0);
-  stopMusic(); // la musique de Noël ne joue que sur l'accueil
   document.querySelector('.snow')?.remove();
   document.querySelectorAll('.modal').forEach((m) => m.remove()); // ferme les fenêtres restées ouvertes
 
@@ -190,7 +189,7 @@ function renderHome(p) {
         </button>`).join('')}
     </div>`);
   root.querySelectorAll('[data-world]').forEach((b) => (b.onclick = () => { sfx.tap(); nav(`#/monde/${b.dataset.world}`); }));
-  if (noel) { document.body.insertAdjacentHTML('beforeend', snowHTML()); startMusic(); }
+  if (noel) document.body.insertAdjacentHTML('beforeend', snowHTML());
   // Amis déjà mérités (progression d'avant leur arrivée, ou badge gagné ailleurs)
   const fresh = checkAmis(p);
   if (fresh.length) { store.save(); setTimeout(() => showAmis(fresh).then(() => nav('#/accueil')), 400); }
@@ -411,7 +410,6 @@ function renderOptions(p) {
       <h2>🔊 Son</h2>
       ${toggle('sfx', !st.muted, 'Bruitages', 'Pièces, bravo, confettis…')}
       ${toggle('voice', !st.voiceOff, 'Voix anglaise', 'Les mots lus à voix haute tout seuls')}
-      ${isNoel() ? toggle('music', !st.musicOff, 'Musique de Noël', 'Sur l\'accueil, jusqu\'au 25 décembre') : ''}
     </section>
     <section class="opt">
       <h2>📈 Progression</h2>
@@ -428,10 +426,7 @@ function renderOptions(p) {
   root.querySelector('[data-edit]').onclick = () => { sfx.tap(); nav('#/modifier'); };
   root.querySelector('[data-players]').onclick = () => { sfx.tap(); nav('#/profils'); };
   root.querySelectorAll('[data-toggle]').forEach((b) => (b.onclick = () => {
-    const t = b.dataset.toggle;
-    if (t === 'sfx') store.setMuted(!st.muted);
-    else if (t === 'voice') store.setVoiceOff(!st.voiceOff);
-    else store.setMusicOff(!st.musicOff);
+    if (b.dataset.toggle === 'sfx') store.setMuted(!st.muted); else store.setVoiceOff(!st.voiceOff);
     sfx.tap();
     renderOptions(p);
   }));
