@@ -2,23 +2,13 @@
 import * as store from './store.js';
 import { sfx } from './sound.js';
 import { mahanaSVG, ACCESSORIES, FURS } from './mahana.js';
-import { LEVELS } from './heure/levels.js';
-import { renderLesson, renderGame } from './heure/game.js';
+import { WORLDS, world, findLevel, isUnlocked } from './worlds.js';
 import { BADGES, checkBadges } from './badges.js';
 import { esc, coinsHTML, starsHTML, confirmDialog, showBadges } from './ui.js';
 import { confetti } from './confetti.js';
 
 const root = document.getElementById('app');
 const AVATARS = ['🐼', '🦊', '🐰', '🐨', '🦉', '🐢', '🦔', '🐸', '🦋', '🐿️', '🐱', '🦄'];
-
-// Les « mondes » de la forêt : un par matière. Seul « L'heure » est ouvert pour l'instant.
-const WORLDS = [
-  { id: 'heure', emoji: '🕐', name: 'La Clairière du Temps', topic: "Lire l'heure", color: '#7cc576', open: true },
-  { id: 'tables', emoji: '🍄', name: 'Le Bois des Multiplications', topic: 'Tables de multiplication', color: '#ffb74d' },
-  { id: 'monnaie', emoji: '🌰', name: 'Le Marché des Écureuils', topic: 'La monnaie', color: '#a1887f' },
-  { id: 'conjugaison', emoji: '🦋', name: 'Le Jardin des Verbes', topic: 'Conjugaison', color: '#ba68c8' },
-  { id: 'mesures', emoji: '🌊', name: 'La Rivière des Mesures', topic: 'Longueurs, masses, contenances', color: '#4fc3f7' },
-];
 
 export function nav(hash) {
   if (location.hash === hash) route(); else location.hash = hash;
@@ -37,14 +27,14 @@ function route() {
     if (!p || page === 'profils') return renderProfiles();
   }
   switch (page) {
-    case 'monde': return renderMap(p);
+    case 'monde': return world(arg) ? renderMap(p, world(arg)) : nav('#/accueil');
     case 'lecon': {
-      const level = LEVELS.find((l) => l.id === arg);
-      return level && !level.soon ? renderLesson(root, level, p, nav) : nav('#/monde/heure');
+      const f = findLevel(arg);
+      return f ? f.w.lesson(root, f.level, p, nav) : nav('#/accueil');
     }
     case 'jeu': {
-      const level = LEVELS.find((l) => l.id === arg);
-      return level && !level.soon ? renderGame(root, level, p, nav) : nav('#/monde/heure');
+      const f = findLevel(arg);
+      return f ? f.w.game(root, f.level, p, nav) : nav('#/accueil');
     }
     case 'garde-robe': return renderShop(p);
     case 'badges': return renderBadges(p);
@@ -176,51 +166,58 @@ function renderHome(p) {
 }
 
 function worldProgress(p, id) {
-  const lv = LEVELS.filter((l) => !l.soon);
+  const lv = world(id).levels.filter((l) => !l.soon);
   const s = lv.reduce((n, l) => n + store.levelStars(p, l.id), 0);
   return `⭐ ${s}/${lv.length * 3}`;
 }
 
-// ---------- Carte du Sentier de l'Heure ----------
+// ---------- Carte d'un monde (un sentier par chapitre) ----------
 
-function isUnlocked(p, i) {
-  if (i === 0) return true;
-  return store.levelStars(p, LEVELS[i - 1].id) > 0;
-}
-
-function renderMap(p) {
-  const currentIdx = LEVELS.findIndex((l, i) => !l.soon && isUnlocked(p, i) && !store.levelStars(p, l.id));
+function renderMap(p, w) {
+  const stars = (id) => store.levelStars(p, id);
+  const L = w.levels;
+  const currentIdx = L.findIndex((l, i) => isUnlocked(w, i, stars) && !stars(l.id));
+  const sections = w.chapters
+    ? w.chapters.map((c) => ({ c, idx: L.map((l, i) => (l.chapter === c.id ? i : -1)).filter((i) => i >= 0) }))
+    : [{ c: null, idx: L.map((_, i) => i) }];
   const ROW = 118;
-  const pts = LEVELS.map((_, i) => ({ x: [50, 75, 50, 25][i % 4], y: 110 + i * ROW }));
-  const height = 60 + LEVELS.length * ROW;
-  const path = pts.map((pt, i) => (i === 0 ? `M ${pt.x} ${pt.y}` : `C ${pts[i - 1].x} ${pts[i - 1].y + ROW / 2}, ${pt.x} ${pt.y - ROW / 2}, ${pt.x} ${pt.y}`)).join(' ');
+
+  const trail = ({ c, idx }) => {
+    const pts = idx.map((_, k) => ({ x: [50, 75, 50, 25][k % 4], y: 110 + k * ROW }));
+    const height = 60 + idx.length * ROW;
+    const path = pts.map((pt, k) => (k === 0 ? `M ${pt.x} ${pt.y}` : `C ${pts[k - 1].x} ${pts[k - 1].y + ROW / 2}, ${pt.x} ${pt.y - ROW / 2}, ${pt.x} ${pt.y}`)).join(' ');
+    return `
+    ${c ? `<h2 class="chapter"><span class="chapter__emoji">${c.emoji}</span><span><b>${esc(c.title)}</b><small>${esc(c.subtitle)}</small></span></h2>` : ''}
+    <div class="trail" style="height:${height}px">
+      <svg class="trail__path" viewBox="0 0 100 ${height}" preserveAspectRatio="none">
+        <path d="${path}" vector-effect="non-scaling-stroke"/>
+      </svg>
+      ${idx.map((i, k) => {
+        const l = L[i];
+        const unlocked = isUnlocked(w, i, stars);
+        const st = stars(l.id);
+        const cls = l.soon ? 'is-soon' : !unlocked ? 'is-locked' : st ? 'is-done' : 'is-current';
+        const side = pts[k].x >= 50 ? 'left' : 'right';
+        return `
+        <div class="node-wrap" style="left:${pts[k].x}%;top:${pts[k].y}px">
+          <button class="node ${cls}" ${unlocked ? `data-level="${l.id}"` : `data-locked="${l.soon ? 'soon' : 'lock'}"`} aria-label="${esc(l.title)}">
+            <span class="node__emoji">${l.soon || !unlocked ? '🔒' : l.emoji}</span>
+          </button>
+          <div class="node__label node__label--${side}"><b>${k + 1}. ${esc(l.title)}</b>${l.soon ? '<small>Bientôt !</small>' : starsHTML(st)}</div>
+          ${i === currentIdx ? `<div class="node__mahana">${mahanaSVG({ mood: 'happy', accessory: p.wearing, fur: p.fur, size: 58 })}</div>` : ''}
+        </div>`;
+      }).join('')}
+    </div>`;
+  };
 
   root.innerHTML = `
   <div class="screen map">
     <header class="topbar">
       <button class="icon-btn" data-back aria-label="Retour">←</button>
-      <h1 class="topbar__title">🕐 La Clairière du Temps</h1>
+      <h1 class="topbar__title">${w.emoji} ${esc(w.name)}</h1>
       ${coinsHTML(p.coins)}
     </header>
-    <div class="trail" style="height:${height}px">
-      <svg class="trail__path" viewBox="0 0 100 ${height}" preserveAspectRatio="none">
-        <path d="${path}" vector-effect="non-scaling-stroke"/>
-      </svg>
-      ${LEVELS.map((l, i) => {
-        const unlocked = !l.soon && isUnlocked(p, i);
-        const st = store.levelStars(p, l.id);
-        const cls = l.soon ? 'is-soon' : !unlocked ? 'is-locked' : st ? 'is-done' : 'is-current';
-        const side = pts[i].x >= 50 ? 'left' : 'right';
-        return `
-        <div class="node-wrap" style="left:${pts[i].x}%;top:${pts[i].y}px">
-          <button class="node ${cls}" ${unlocked ? `data-level="${l.id}"` : `data-locked="${l.soon ? 'soon' : 'lock'}"`} aria-label="${esc(l.title)}">
-            <span class="node__emoji">${l.soon || !unlocked ? '🔒' : l.emoji}</span>
-          </button>
-          <div class="node__label node__label--${side}"><b>${i + 1}. ${esc(l.title)}</b>${l.soon ? '<small>Bientôt !</small>' : starsHTML(st)}</div>
-          ${i === currentIdx ? `<div class="node__mahana">${mahanaSVG({ mood: 'happy', accessory: p.wearing, fur: p.fur, size: 58 })}</div>` : ''}
-        </div>`;
-      }).join('')}
-    </div>
+    ${sections.map(trail).join('')}
   </div>`;
   root.querySelector('[data-back]').onclick = () => { sfx.tap(); nav('#/accueil'); };
   root.querySelectorAll('[data-level]').forEach((b) => (b.onclick = () => { sfx.tap(); nav(`#/lecon/${b.dataset.level}`); }));

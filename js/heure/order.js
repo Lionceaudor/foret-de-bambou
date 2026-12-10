@@ -1,7 +1,7 @@
 // Étape 8 : « La journée de Mahana » — ranger des activités dans l'ordre chronologique.
 import { createClock } from './clock.js';
 import { written } from './format.js';
-import { gameShell, PRAISE, AGAIN, pick } from './shell.js';
+import { gameShell, PRAISE, AGAIN, pick } from '../shell.js';
 import { shuffle } from './levels.js';
 import { sfx } from '../sound.js';
 import { save } from '../store.js';

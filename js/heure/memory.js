@@ -1,7 +1,7 @@
 // Étape 7 : memory « horloge ↔ réveil digital ».
 import { createClock, digitalHTML } from './clock.js';
 import { written, pad } from './format.js';
-import { gameShell, PRAISE, pick } from './shell.js';
+import { gameShell, PRAISE, pick } from '../shell.js';
 import { shuffle } from './levels.js';
 import { sfx } from '../sound.js';
 import { save } from '../store.js';

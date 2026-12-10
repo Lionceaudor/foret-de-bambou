@@ -1,11 +1,10 @@
 // Cadre commun à tous les jeux : barre du haut, Mahana, consigne, pièces, feuille de résultat, fin de manche.
-import { LEVELS } from './levels.js';
-import { mahanaSVG } from '../mahana.js';
-import { sfx } from '../sound.js';
-import { confetti } from '../confetti.js';
-import { save } from '../store.js';
-import { checkBadges } from '../badges.js';
-import { coinsHTML, showBadges, confirmDialog } from '../ui.js';
+import { mahanaSVG } from './mahana.js';
+import { sfx } from './sound.js';
+import { confetti } from './confetti.js';
+import { save } from './store.js';
+import { checkBadges } from './badges.js';
+import { coinsHTML, showBadges, confirmDialog } from './ui.js';
 
 export const PRAISE = ['Bravo !', 'Génial !', 'Super !', 'Bien joué !', 'Excellent !', 'Parfait !', 'Waouh, bravo !', 'Mahana fait la fête !'];
 export const GO = ['À toi de jouer ! 🎋', 'Tu vas y arriver !', 'Prends ton temps 🌿', 'Je crois en toi !', 'On y va ensemble ?'];
@@ -77,7 +76,7 @@ export function gameShell(root, level, p, nav, replay) {
 
   $('[data-quit]').onclick = async () => {
     sfx.tap();
-    if (await confirmDialog('Tu veux faire une pause ?<br><small>Tes pièces sont gardées 🪙</small>', 'Oui, pause', 'Non, je continue')) nav('#/monde/heure');
+    if (await confirmDialog('Tu veux faire une pause ?<br><small>Tes pièces sont gardées 🪙</small>', 'Oui, pause', 'Non, je continue')) nav(`#/monde/${level.world}`);
   };
   return shell;
 }
@@ -86,8 +85,7 @@ function renderEnd(root, level, p, nav, replay, { stars, earned, bonus, fresh, i
   const msg = stars === 3 ? 'Incroyable ! Tu maîtrises ! 🏆'
     : stars === 2 ? 'Super travail ! Encore un petit effort pour la 3ᵉ étoile !'
     : 'Bravo d\'avoir persévéré jusqu\'au bout ! Chaque essai t\'aide à progresser 🌱';
-  const idx = LEVELS.findIndex((l) => l.id === level.id);
-  const nextLevel = LEVELS[idx + 1];
+  const nextLevel = level.next; // niveau suivant du même chapitre (posé par worlds.js)
   root.innerHTML = `
   <div class="screen end">
     <div class="end__mahana">${mahanaSVG({ mood: 'cheer', accessory: p.wearing, fur: p.fur, size: 150 })}</div>
@@ -97,7 +95,7 @@ function renderEnd(root, level, p, nav, replay, { stars, earned, bonus, fresh, i
     ${improved ? '<p class="chip chip--gold">Nouveau record ! 🎉</p>' : ''}
     <div class="end__coins">🪙 +${earned} pièces <small>(dont ${bonus} de bonus étoiles)</small></div>
     <div class="end__btns">
-      ${nextLevel && !nextLevel.soon ? `<button class="btn btn--big btn--block" data-next>Niveau suivant ➜</button>` : ''}
+      ${nextLevel ? `<button class="btn btn--big btn--block" data-next>Niveau suivant ➜</button>` : ''}
       <button class="btn btn--ghost btn--block" data-again>Rejouer 🔁</button>
       <button class="btn btn--ghost btn--block" data-map>Retour au sentier 🗺️</button>
     </div>
@@ -110,5 +108,5 @@ function renderEnd(root, level, p, nav, replay, { stars, earned, bonus, fresh, i
   setTimeout(() => showBadges(fresh), 600 + stars * 450);
   root.querySelector('[data-next]')?.addEventListener('click', () => { sfx.tap(); nav(`#/lecon/${nextLevel.id}`); });
   root.querySelector('[data-again]').onclick = () => { sfx.tap(); replay(); };
-  root.querySelector('[data-map]').onclick = () => { sfx.tap(); nav('#/monde/heure'); };
+  root.querySelector('[data-map]').onclick = () => { sfx.tap(); nav(`#/monde/${level.world}`); };
 }

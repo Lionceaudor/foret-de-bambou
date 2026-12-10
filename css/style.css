@@ -397,3 +397,68 @@ figcaption { font-weight: 800; font-size: 0.95rem; color: var(--muted); }
 .ocard.is-placed { background: #e2f6d8; box-shadow: 0 0 0 3px var(--leaf); }
 .ocard.is-placed .ocard__num { display: grid; animation: starIn 0.4s cubic-bezier(.2, 1.6, .4, 1); }
 .ocard.is-hint { animation: pulse 1.2s ease-in-out infinite; box-shadow: 0 0 0 4px var(--gold); }
+
+/* ---------- Le Sentier de la Découverte (anglais) ---------- */
+.chapter { display: flex; align-items: center; gap: 12px; margin: 22px 0 -40px; position: relative; z-index: 2;
+  background: #fff; border-radius: 18px; padding: 8px 14px; box-shadow: var(--shadow); }
+.chapter__emoji { font-size: 2rem; }
+.chapter b { display: block; font-size: 1.3rem; line-height: 1.1; }
+.chapter small { color: var(--muted); font-family: 'Nunito', sans-serif; font-size: 0.9rem; }
+
+/* Images des mots */
+.kid { display: block; width: 100%; height: 100%; }
+.kid .hi { fill: #ffd54f; stroke: #ef6c00; stroke-width: 2.5; }
+.kid--board { width: 100%; max-width: 440px; height: auto; touch-action: manipulation; }
+.kid--board [data-part] { cursor: pointer; }
+.kid__cap { font: 800 15px 'Nunito', sans-serif; fill: var(--muted); }
+.pic-emoji { font-size: 3.2rem; line-height: 1; }
+.pic-num { font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 3rem; line-height: 1; color: var(--forest-d); }
+.pic-blob { width: 80%; height: 80%; }
+.opt-pic { display: grid; place-items: center; width: 100%; height: 100%; }
+.opt-pic .kid, .opt-pic .pic-blob { width: 100%; height: 100%; max-height: 110px; }
+.opt-swatch { display: inline-block; width: 22px; height: 22px; border-radius: 50%; background: var(--c); border: 2px solid rgba(0, 0, 0, .15); vertical-align: -3px; margin-right: 6px; }
+
+/* Leçon : vocabulaire à écouter */
+.vocab { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.vocab__item { background: #fff; border-radius: 18px; padding: 8px 6px 10px; box-shadow: 0 5px 0 #e3dbcf; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.vocab__item:active { transform: translateY(3px); box-shadow: 0 2px 0 #e3dbcf; }
+.vocab__pic { display: grid; place-items: center; width: 100%; height: 84px; }
+.vocab__pic .kid, .vocab__pic .pic-blob { height: 84px; width: auto; max-width: 100%; }
+.vocab__item b { font-family: 'Baloo 2', sans-serif; font-size: 1.2rem; line-height: 1.1; }
+.vocab__item small { color: var(--muted); font-size: 0.85rem; }
+.phrases { display: flex; flex-direction: column; gap: 10px; }
+.phrase { display: flex; align-items: center; gap: 12px; }
+.phrase b { display: block; font-family: 'Baloo 2', sans-serif; font-size: 1.2rem; line-height: 1.15; }
+.phrase small { color: var(--muted); }
+
+/* Boutons 🔊 */
+.say { flex: none; width: 46px; height: 46px; border-radius: 50%; background: #e8f1ff; box-shadow: 0 4px 0 #bcd3f5; font-size: 1.3rem; }
+.say--inline { width: 34px; height: 34px; font-size: 1rem; vertical-align: middle; box-shadow: 0 3px 0 #bcd3f5; }
+.say--corner { align-self: flex-end; margin-top: -8px; }
+.say.is-talking, .listen-big.is-talking { animation: pop 0.4s ease; }
+.listen-big { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 150px; height: 150px; border-radius: 50%;
+  background: #e8f1ff; box-shadow: 0 8px 0 #bcd3f5; font-size: 3.6rem; line-height: 1; }
+.listen-big small { font-size: 0.85rem; font-weight: 800; color: #1d5fae; margin-top: 6px; }
+.listen-big:active { transform: translateY(5px); box-shadow: 0 3px 0 #bcd3f5; }
+
+/* Questions */
+.en-word { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); padding: 22px 34px;
+  font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 2.6rem; line-height: 1; color: var(--forest-d); }
+.en-pic { display: grid; place-items: center; width: min(52vw, 200px); aspect-ratio: 1; background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); padding: 10px; }
+.en-pic .pic-emoji { font-size: 5.5rem; }
+.en-sentence { font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 1.7rem; }
+.blank { display: inline-block; min-width: 90px; border-bottom: 4px dashed var(--gold); text-align: center; color: var(--muted); }
+.filled { color: var(--good); animation: pop 0.35s ease; }
+.count { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 300px; background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px; }
+.count span { font-size: 2.2rem; line-height: 1; }
+.options--pics .option { height: 120px; padding: 6px; }
+.options--two { grid-template-columns: 1fr 1fr; }
+.options [lang="en"] { font-family: 'Baloo 2', sans-serif; font-size: 1.45rem; }
+
+/* Memory mot ↔ image */
+.memory--en .mcard { aspect-ratio: 1 / 0.8; }
+.memory--en .opt-pic .kid, .memory--en .opt-pic .pic-blob { max-height: 92px; }
+.mcard__word { font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 1.5rem; color: var(--forest-d); }
+.vocab__item { position: relative; }
+.vocab__say { position: absolute; top: 6px; right: 8px; font-size: 0.95rem; opacity: 0.75; }
+.count { max-width: 290px; }
