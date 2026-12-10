@@ -1,9 +1,9 @@
 // Service worker : l'appli fonctionne hors ligne (sauf les vidéos YouTube).
 // Penser à changer VERSION à chaque mise en ligne.
-const VERSION = 'v7';
+const VERSION = 'v8';
 const CACHE = `foret-bambou-${VERSION}`;
 const FILES = [
-  './', 'index.html', 'manifest.webmanifest', 'css/style.css', 'css/herbe.svg',
+  './', 'index.html', 'manifest.webmanifest', 'css/style.css', 'css/herbe.svg', 'css/carte.svg',
   'fonts/baloo2.woff2', 'fonts/nunito.woff2',
   'js/app.js', 'js/amis.js', 'js/store.js', 'js/sound.js', 'js/confetti.js', 'js/mahana.js', 'js/ui.js', 'js/badges.js',
   'js/heure/clock.js', 'js/heure/format.js', 'js/heure/levels.js', 'js/heure/game.js',
