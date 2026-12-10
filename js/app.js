@@ -314,6 +314,15 @@ function renderBadges(p) {
 addEventListener('hashchange', route);
 route();
 
+// Empêche le « tirer pour rafraîchir » du navigateur (Firefox ignore la règle CSS overscroll-behavior) :
+// en haut de la page, un doigt qui glisse vers le bas en appuyant sur un bouton rechargeait le jeu.
+let touchY = 0;
+addEventListener('touchstart', (e) => { touchY = e.touches[0].clientY; }, { passive: true });
+addEventListener('touchmove', (e) => {
+  const down = e.touches[0].clientY > touchY;
+  if (down && (document.scrollingElement?.scrollTop || 0) <= 0 && e.cancelable) e.preventDefault();
+}, { passive: false });
+
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
