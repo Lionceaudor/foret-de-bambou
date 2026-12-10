@@ -1,6 +1,6 @@
 // Service worker : l'appli fonctionne hors ligne (sauf les vidéos YouTube).
 // Penser à changer VERSION à chaque mise en ligne.
-const VERSION = 'v5';
+const VERSION = 'v6';
 const CACHE = `foret-bambou-${VERSION}`;
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css', 'css/herbe.svg',
