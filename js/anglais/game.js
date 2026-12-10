@@ -1,6 +1,6 @@
 // Écrans « leçon » et « jeux » du Sentier de la Découverte (anglais).
 import { article } from './levels.js';
-import { bodyBoard } from './body.js';
+import { bodyBoard, nextCharacter } from './body.js';
 import { speak, sayBtn, bindSay, canSpeak, hasEnglishVoice } from './voice.js';
 import { gameShell, PRAISE, GO, AGAIN, pick } from '../shell.js';
 import { mahanaSVG } from '../mahana.js';
@@ -44,7 +44,7 @@ export function renderLesson(root, level, p, nav) {
     <div class="vocab">
       ${vocab.map((w) => `
         <button class="vocab__item" data-say="${esc(w.en)}">
-          <span class="vocab__pic">${w.pic()}</span>
+          <span class="vocab__pic">${(nextCharacter(), w.pic())}</span>
           <span class="vocab__say">🔊</span><b lang="en">${esc(w.en)}</b>${w.fr ? `<small>${esc(w.fr)}</small>` : ''}
         </button>`).join('')}
     </div>
@@ -86,6 +86,7 @@ function choices(level, w, make) {
 }
 
 function makeQuestion(level, type, w) {
+  nextCharacter(); // les images du corps de cette question montrent toutes le même enfant
   switch (type) {
     case 'listen':
       return { type, w, audio: w.en, answer: w.en, after: w.en, goal: 'Écoute et touche la bonne image 👂', options: choices(level, w, picOpt), pics: true };
@@ -264,7 +265,8 @@ function renderPoint(root, level, p, nav, replay) {
     S.say(`<b lang="en">${esc(question)}</b><br><small>Touche la bonne partie du corps 👆</small>`);
     const stage = $('[data-stage]');
     stage.dataset.answer = part;
-    const draw = (hi = []) => { stage.innerHTML = bodyBoard(hi); };
+    const kid = nextCharacter();
+    const draw = (hi = []) => { stage.innerHTML = bodyBoard(hi, kid); };
     draw();
     $('[data-answers]').innerHTML = '';
     bindSay($('[data-goal]'));
@@ -343,7 +345,7 @@ function renderMemory(root, level, p, nav, replay) {
       btn.className = 'mcard';
       btn.dataset.pair = c.pair;
       btn.setAttribute('aria-label', 'Carte cachée');
-      btn.innerHTML = `<div class="mcard__inner"><div class="mcard__back">🎋</div><div class="mcard__front">${c.kind === 'pic' ? `<span class="opt-pic">${c.w.pic()}</span>` : `<span class="mcard__word" lang="en">${esc(c.w.en)}</span>`}</div></div>`;
+      btn.innerHTML = `<div class="mcard__inner"><div class="mcard__back">🎋</div><div class="mcard__front">${c.kind === 'pic' ? `<span class="opt-pic">${(nextCharacter(), c.w.pic())}</span>` : `<span class="mcard__word" lang="en">${esc(c.w.en)}</span>`}</div></div>`;
       btn.onclick = () => flip(btn, c);
       grid.append(btn);
     });
