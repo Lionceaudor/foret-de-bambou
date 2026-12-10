@@ -65,11 +65,13 @@ export const DECORS = [
   { id: 'plage', name: 'La plage', price: 300, emoji: '🏖️' },
   { id: 'neige', name: 'La montagne enneigée', price: 400, emoji: '❄️' },
   { id: 'mer', name: 'Le fond de la mer', price: 500, emoji: '🐠' },
-  { id: 'nuit', name: 'La nuit étoilée', price: 650, emoji: '🌙' },
+  { id: 'ciel-nuit', name: 'La nuit étoilée', price: 650, emoji: '🌙' },
   { id: 'arc', name: "L'arc-en-ciel", price: 800, emoji: '🌈' },
 ].map(item('decor'));
 
 export const CATALOG = [...HATS, ...GLASSES, ...NECK, ...FURS, ...DECORS];
+// Chaque objet doit avoir un identifiant unique (sinon on achète le mauvais : bug de « nuit » en déc. 2026)
+if (new Set(CATALOG.map((a) => a.id)).size !== CATALOG.length) console.error('Garde-robe : identifiants en double');
 export const findItem = (id) => CATALOG.find((a) => a.id === id);
 export const furOf = (id) => FURS.find((f) => f.id === id) || FURS[0];
 

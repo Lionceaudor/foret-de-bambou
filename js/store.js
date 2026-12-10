@@ -3,7 +3,7 @@
 
 const KEY = 'foret-bambou-v1';
 
-const defaultState = () => ({ version: 3, profiles: [], currentId: null, muted: false, voiceOff: false });
+const defaultState = () => ({ version: 4, profiles: [], currentId: null, muted: false, voiceOff: false });
 
 let state = migrate(load());
 let syncAdapter = null;
@@ -45,7 +45,12 @@ function migrate(st) {
     });
     st.voiceOff = !!st.muted;
   }
-  st.version = 3;
+  if (v < 4) {
+    // v4 : le décor « nuit étoilée » avait le même identifiant que le pelage « bleu nuit » : en l'achetant,
+    // on recevait le pelage. Qui possède « nuit » reçoit aussi le décor.
+    st.profiles.forEach((p) => { if (p.owned.includes('nuit') && !p.owned.includes('ciel-nuit')) p.owned.push('ciel-nuit'); });
+  }
+  st.version = 4;
   try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* ignore */ }
   return st;
 }

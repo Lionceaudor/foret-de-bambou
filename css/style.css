@@ -344,21 +344,17 @@ small { font-weight: 600; }
 .decor--plage { background:
   radial-gradient(circle at 82% 20%, #ffd54f 0 22px, rgba(255, 213, 79, 0.35) 23px 32px, transparent 33px),
   linear-gradient(#8fd3ff, #d6f1ff 50%, #4fc3f7 50%, #29b6f6 66%, #ffe0a3 66%, #f6c979); }
-.decor--neige { background:
-  radial-gradient(circle, #fff 0 2.5px, transparent 3px) 0 0 / 28px 28px,
-  linear-gradient(160deg, transparent 52%, #fff 52.5%) bottom / 60% 55% no-repeat,
-  linear-gradient(200deg, transparent 52%, #f1f6fb 52.5%) bottom right / 60% 55% no-repeat,
-  linear-gradient(#b9d9f2, #e3f0fb 70%, #fff 70%); }
+.decor--neige { background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 360 210%22 preserveAspectRatio=%22xMidYMax slice%22%3E%3Cg fill=%22%23fff%22 opacity=%22.9%22%3E%3Ccircle cx=%2230%22 cy=%2230%22 r=%222.5%22/%3E%3Ccircle cx=%2290%22 cy=%2218%22 r=%222%22/%3E%3Ccircle cx=%22150%22 cy=%2240%22 r=%222.5%22/%3E%3Ccircle cx=%22220%22 cy=%2222%22 r=%222%22/%3E%3Ccircle cx=%22300%22 cy=%2236%22 r=%222.5%22/%3E%3Ccircle cx=%22340%22 cy=%2214%22 r=%222%22/%3E%3Ccircle cx=%2260%22 cy=%2270%22 r=%222%22/%3E%3Ccircle cx=%22260%22 cy=%2264%22 r=%222%22/%3E%3C/g%3E%3Cpath d=%22M-10 160 L70 62 L120 118 L190 40 L260 112 L300 74 L370 150 V210 H-10 Z%22 fill=%22%239fb3d1%22/%3E%3Cpath d=%22M70 62 L52 84 L62 80 L72 90 L82 80 L92 86 Z M190 40 L168 66 L180 62 L190 74 L200 62 L214 70 Z M300 74 L284 92 L294 88 L302 96 L310 88 L318 92 Z%22 fill=%22%23fff%22/%3E%3Cpath d=%22M-10 190 L40 132 L90 176 L150 120 L230 186 L290 140 L370 190 V210 H-10 Z%22 fill=%22%237f96bb%22/%3E%3Cpath d=%22M40 132 L28 146 L36 144 L44 150 L52 144 Z M150 120 L134 138 L144 134 L152 142 L162 134 L170 140 Z M290 140 L278 154 L286 151 L294 157 L302 151 Z%22 fill=%22%23fff%22/%3E%3Cpath d=%22M-10 196 Q90 178 180 192 Q270 206 370 188 V210 H-10 Z%22 fill=%22%23fff%22/%3E%3Cg fill=%22%232e7d5b%22%3E%3Cpath d=%22M24 198 L34 170 L44 198 Z M30 182 L34 168 L38 182 Z%22/%3E%3Cpath d=%22M318 194 L330 160 L342 194 Z%22/%3E%3Cpath d=%22M340 196 L348 176 L356 196 Z%22/%3E%3C/g%3E%3Cg fill=%22%23fff%22%3E%3Cpath d=%22M28 182 L34 172 L40 182 Q34 179 28 182 Z%22/%3E%3Cpath d=%22M323 176 L330 162 L337 176 Q330 172 323 176 Z%22/%3E%3C/g%3E%3C/svg%3E") bottom / cover no-repeat, linear-gradient(#a9cdee, #dcecfa 75%); }
 .decor--mer { background:
   radial-gradient(circle, rgba(255, 255, 255, 0.55) 0 4px, transparent 5px) 10px 20px / 46px 52px,
   radial-gradient(ellipse at 50% 110%, #f2d49b 0 30%, transparent 31%),
   linear-gradient(#4fc3f7, #0288d1 70%, #01579b); }
-.decor--nuit { background:
-  radial-gradient(circle at 80% 22%, #fff8e1 0 18px, transparent 19px),
+.decor--ciel-nuit { background:
   radial-gradient(circle at 76% 18%, #283593 0 16px, transparent 17px),
+  radial-gradient(circle at 80% 22%, #fff8e1 0 18px, transparent 19px),
   radial-gradient(circle, #fff 0 1.5px, transparent 2px) 0 0 / 34px 30px,
   linear-gradient(#1a237e, #3949ab 75%, #2e7d32 75%, #1b5e20); }
-.decor--nuit.item__decor { background-size: auto, auto, 12px 12px, auto; }
+.decor--ciel-nuit.item__decor { background-size: auto, auto, 12px 12px, auto; }
 .decor--arc { background:
   radial-gradient(circle at 50% 100%, transparent 0 42%, #ef5350 42% 46%, #ffa726 46% 50%, #ffee58 50% 54%, #66bb6a 54% 58%, #42a5f5 58% 62%, #7e57c2 62% 66%, transparent 66%),
   linear-gradient(#d6efff, #f3fbff 75%, #a5d68f 75%, #8bc34a); }
