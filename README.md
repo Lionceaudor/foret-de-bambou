@@ -23,7 +23,8 @@ python3 -m http.server 8765
   - Le premier niveau de chaque chapitre est ouvert : on peut suivre l'ordre de la classe.
 - Vidéos de **Maître Lucas** intégrées via le lecteur YouTube officiel (`youtube-nocookie.com`) :
   dans chaque leçon, et en aide après 2 erreurs. Règle : aucune vidéo de plus de 10 min.
-- Gamification : étoiles (1 à 3, jamais 0), pièces, garde-robe de Mahana (11 accessoires + 6 couleurs de pelage), badges, confettis.
+- Gamification : étoiles (1 à 3, jamais 0), pièces (moitié moins quand on rejoue un niveau déjà à 3 étoiles), garde-robe de Mahana à onglets (chapeaux, lunettes, cou, pelage, décors : 39 objets, un porté par onglet), 9 amis de Mahana gagnés en apprenant, badges, confettis.
+- Options : prénom et animal, bruitages et voix anglaise séparés, recommencer un monde ou tout effacer (protégé par un code parent : l'année de naissance d'un adulte).
   Pas de chrono, pas de « game over » : indices progressifs puis solution expliquée.
 - Plusieurs profils ; progression stockée dans le navigateur (`localStorage`),
   synchro NAS prévue via `setSyncAdapter()` dans `js/store.js`.
@@ -33,9 +34,10 @@ python3 -m http.server 8765
 ```
 index.html, manifest.webmanifest, sw.js   PWA
 css/style.css                               styles
-js/app.js                                   navigation + écrans (profils, accueil, carte, garde-robe, badges)
+js/app.js                                   navigation + écrans (profils, accueil, carte, garde-robe, amis, badges, options)
 js/store.js                                 profils et progression
-js/mahana.js                                Mahana en SVG (humeurs + accessoires)
+js/mahana.js                                Mahana en SVG (humeurs + accessoires) et catalogue de la garde-robe
+js/amis.js                                  les 9 amis de Mahana (dessins SVG, conditions de déblocage)
 js/heure/clock.js                           horloge SVG (aiguille des heures toujours pile sur le nombre)
 js/heure/levels.js                          les 9 étapes, leçons, questions, indices
 js/worlds.js                                liste des mondes, niveaux suivants, déblocage

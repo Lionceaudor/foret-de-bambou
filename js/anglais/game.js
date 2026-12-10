@@ -3,7 +3,7 @@ import { article } from './levels.js';
 import { bodyBoard, nextCharacter } from './body.js';
 import { speak, sayBtn, bindSay, canSpeak, hasEnglishVoice } from './voice.js';
 import { gameShell, PRAISE, GO, AGAIN, pick } from '../shell.js';
-import { mahanaSVG } from '../mahana.js';
+import { mahanaSVG, look } from '../mahana.js';
 import { sfx } from '../sound.js';
 import { save } from '../store.js';
 import { esc, coinsHTML } from '../ui.js';
@@ -35,7 +35,7 @@ export function renderLesson(root, level, p, nav) {
       ${coinsHTML(p.coins)}
     </header>
     <div class="talk">
-      ${mahanaSVG({ mood: 'happy', accessory: p.wearing, fur: p.fur, size: 84 })}
+      ${mahanaSVG({ mood: 'happy', ...look(p), size: 84 })}
       <div class="bubble">Aujourd'hui : <b>${esc(level.subtitle)}</b> !<br>${level.intro}</div>
     </div>
     <div data-novoice></div>

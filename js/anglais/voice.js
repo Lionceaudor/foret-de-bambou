@@ -1,6 +1,6 @@
 // Prononciation des mots anglais : voix anglaise (britannique de préférence) de l'appareil.
 // Aucune connexion nécessaire une fois la voix installée sur le téléphone.
-import { isMuted } from '../store.js';
+import { isVoiceOff } from '../store.js';
 
 const synth = globalThis.speechSynthesis;
 let voice = null;
@@ -23,9 +23,9 @@ if (synth) {
 export const canSpeak = () => !!synth;
 export const hasEnglishVoice = () => !!(voice || pickVoice());
 
-// auto : lecture automatique (coupée si le son est coupé) ; un appui sur 🔊 lit toujours
-export function speak(text, { auto = false, queue = false } = {}) {
-  if (!synth || (auto && isMuted())) return;
+// Lecture automatique coupée si la voix anglaise est coupée dans les options ; un appui sur 🔊 (manual) lit toujours
+export function speak(text, { manual = false, queue = false } = {}) {
+  if (!synth || (!manual && isVoiceOff())) return;
   if (!queue) synth.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = 'en-GB';
@@ -42,7 +42,7 @@ export const sayBtn = (text, cls = '') =>
 export function bindSay(root) {
   root.querySelectorAll('[data-say]').forEach((b) => b.addEventListener('click', (e) => {
     e.stopPropagation();
-    speak(b.dataset.say);
+    speak(b.dataset.say, { manual: true });
     b.classList.remove('is-talking'); void b.offsetWidth; b.classList.add('is-talking');
   }));
 }
