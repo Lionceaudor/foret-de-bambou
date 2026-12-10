@@ -407,7 +407,7 @@ figcaption { font-weight: 800; font-size: 0.95rem; color: var(--muted); }
 
 /* Images des mots */
 .kid { display: block; width: 100%; height: 100%; }
-.kid .hi { fill: #ffd54f; stroke: #ef6c00; stroke-width: 2.5; }
+.kid .hi { fill: #ffd54f; stroke: #ffa000; stroke-width: 2; }
 .kid--board { width: 100%; max-width: 440px; height: auto; touch-action: manipulation; }
 .kid--board [data-part] { cursor: pointer; }
 .kid__cap { font: 800 15px 'Nunito', sans-serif; fill: var(--muted); }
@@ -462,3 +462,4 @@ figcaption { font-weight: 800; font-size: 0.95rem; color: var(--muted); }
 .vocab__item { position: relative; }
 .vocab__say { position: absolute; top: 6px; right: 8px; font-size: 0.95rem; opacity: 0.75; }
 .count { max-width: 290px; }
+.kid .ring { pointer-events: none; }
