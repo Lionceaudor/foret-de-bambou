@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="640" viewBox="0 0 360 640">
+  <!-- Motif de la carte d'explorateur : traits d'encre très légers -->
+  <g fill="none" stroke="#8b5a2b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".22">
+    <!-- montagnes -->
+    <path d="M14 120 L34 88 L46 104 L58 82 L82 120"/>
+    <path d="M40 98 L34 88 M58 82 L64 92"/>
+    <!-- vagues -->
+    <path d="M280 60 q8 -8 16 0 t16 0 t16 0"/>
+    <path d="M292 76 q8 -8 16 0 t16 0"/>
+    <path d="M20 420 q8 -8 16 0 t16 0 t16 0"/>
+    <path d="M30 436 q8 -8 16 0 t16 0"/>
+    <!-- palmier -->
+    <path d="M318 300 q-4 -30 2 -52"/>
+    <path d="M320 248 q-18 -8 -30 4 M320 248 q16 -10 30 0 M320 248 q-6 -16 -22 -18 M320 248 q10 -14 22 -12"/>
+    <path d="M300 302 q18 -6 38 0"/>
+    <!-- île -->
+    <path d="M40 560 q20 -26 52 -14 q24 -16 40 6 q14 18 -12 26 q-40 12 -70 0 q-20 -6 -10 -18 z"/>
+    <!-- bateau -->
+    <path d="M270 520 h44 l-8 12 h-28 z M292 520 v-34 l18 26 h-18"/>
+    <!-- petites croix et pointillés -->
+    <path d="M170 30 l8 8 M178 30 l-8 8"/>
+    <path d="M120 600 l8 8 M128 600 l-8 8"/>
+    <path d="M200 380 h6 M214 380 h6 M228 380 h6" />
+  </g>
+  <!-- quadrillage de latitude / longitude -->
+  <g stroke="#8b5a2b" stroke-width="1" opacity=".08">
+    <path d="M0 160 H360 M0 480 H360 M120 0 V640 M240 0 V640"/>
+  </g>
+</svg>

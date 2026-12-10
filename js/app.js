@@ -193,6 +193,14 @@ function worldProgress(p, id) {
 
 // ---------- Carte d'un monde (un sentier par chapitre) ----------
 
+// Rose des vents (carte d'explorateur)
+const COMPASS = `<svg class="compass" viewBox="-50 -50 100 100" aria-hidden="true">
+  <circle r="44" fill="none" stroke="#6b4423" stroke-width="2"/><circle r="38" fill="none" stroke="#6b4423" stroke-width="1" stroke-dasharray="2 4"/>
+  <path d="M0 -40 L7 -7 L0 0 Z M0 40 L-7 7 L0 0 Z M40 0 L7 7 L0 0 Z M-40 0 L-7 -7 L0 0 Z" fill="#6b4423"/>
+  <path d="M0 -40 L-7 -7 L0 0 Z M0 40 L7 7 L0 0 Z M40 0 L7 -7 L0 0 Z M-40 0 L-7 7 L0 0 Z" fill="#c9a46a"/>
+  <text y="-46" text-anchor="middle" font-size="12" font-weight="800" fill="#c0392b" font-family="Baloo 2, sans-serif">N</text>
+</svg>`;
+
 function renderMap(p, w) {
   const stars = (id) => store.levelStars(p, id);
   const L = w.levels;
@@ -201,10 +209,14 @@ function renderMap(p, w) {
     ? w.chapters.map((c) => ({ c, idx: L.map((l, i) => (l.chapter === c.id ? i : -1)).filter((i) => i >= 0) }))
     : [{ c: null, idx: L.map((_, i) => i) }];
   const ROW = 118;
+  const explorer = w.id === 'anglais';
 
   const trail = ({ c, idx }) => {
     const pts = idx.map((_, k) => ({ x: [50, 75, 50, 25][k % 4], y: 110 + k * ROW }));
-    const height = 60 + idx.length * ROW;
+    // Carte d'explorateur : le sentier mène à un trésor en fin de chapitre
+    const chest = explorer && c ? { x: [50, 75, 50, 25][idx.length % 4], y: 110 + (idx.length - 1) * ROW + 92 } : null;
+    if (chest) pts.push(chest);
+    const height = 60 + idx.length * ROW + (chest ? 70 : 0);
     const path = pts.map((pt, k) => (k === 0 ? `M ${pt.x} ${pt.y}` : `C ${pts[k - 1].x} ${pts[k - 1].y + ROW / 2}, ${pt.x} ${pt.y - ROW / 2}, ${pt.x} ${pt.y}`)).join(' ');
     return `
     ${c ? `<h2 class="chapter"><span class="chapter__emoji">${c.emoji}</span><span><b>${esc(c.title)}</b><small>${esc(c.subtitle)}</small></span></h2>` : ''}
@@ -227,11 +239,13 @@ function renderMap(p, w) {
           ${i === currentIdx ? `<div class="node__mahana">${mahanaSVG({ mood: 'happy', ...look(p), size: 58 })}</div>` : ''}
         </div>`;
       }).join('')}
+      ${chest ? `<div class="treasure ${idx.every((i) => stars(L[i].id)) ? 'is-open' : ''}" style="left:${chest.x}%;top:${chest.y}px"><span class="treasure__x">✕</span><span class="treasure__chest">${idx.every((i) => stars(L[i].id)) ? '💎' : '🎁'}</span></div>` : ''}
     </div>`;
   };
 
   root.innerHTML = `
-  <div class="screen map">
+  <div class="screen map map--${w.id}">
+    ${explorer ? COMPASS : ''}
     <header class="topbar">
       <button class="icon-btn" data-back aria-label="Retour">←</button>
       <h1 class="topbar__title">${w.emoji} ${esc(w.name)}</h1>

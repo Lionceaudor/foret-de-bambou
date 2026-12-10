@@ -567,3 +567,49 @@ figcaption { font-weight: 800; font-size: 0.95rem; color: var(--muted); }
 .vocab__say { position: absolute; top: 6px; right: 8px; font-size: 0.95rem; opacity: 0.75; }
 .count { max-width: 290px; }
 .kid .ring { pointer-events: none; }
+
+/* ---------- Carte d'explorateur : le Sentier de la Découverte ---------- */
+.map--anglais { position: relative;
+  --ink: #6b4423; --paper: #f6e7c6; --paper-d: #e9d3a6; --seal: #c0392b;
+  background:
+    url(carte.svg) 0 0 / 360px 640px repeat,
+    radial-gradient(ellipse at 50% 30%, rgba(255, 250, 235, 0.65), transparent 70%),
+    radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(139, 90, 43, 0.22) 100%),
+    var(--paper);
+  background-attachment: scroll, fixed, fixed, scroll;
+}
+.map--anglais .topbar { background: transparent; }
+.map--anglais .topbar__title { font-family: 'Baloo 2', sans-serif; color: var(--ink); letter-spacing: 0.3px; }
+.map--anglais .icon-btn { background: var(--paper); box-shadow: 0 4px 0 var(--paper-d); border: 2px solid var(--ink); }
+
+/* Rose des vents */
+.compass { position: fixed; bottom: calc(14px + var(--safe-b)); right: 12px; width: 70px; height: 70px; opacity: 0.6; pointer-events: none; z-index: 3; }
+
+/* Sentier en pointillés, comme sur une carte au trésor */
+.map--anglais .trail__path path { stroke: var(--ink); stroke-width: 5; stroke-dasharray: 2 13; stroke-linecap: round; }
+
+/* Étapes : cachets de cire et médaillons de papier */
+.map--anglais .node { background: #fbf2dc; border: 4px double var(--ink); box-shadow: 0 5px 0 rgba(107, 68, 35, 0.25); }
+.map--anglais .node.is-done { background: #e7f1cf; border-color: #4f7a2b; }
+.map--anglais .node.is-current { background: #fff6dd; border: 5px solid var(--seal); box-shadow: 0 0 0 5px rgba(192, 57, 43, 0.18), 0 5px 0 rgba(107, 68, 35, 0.25); }
+.map--anglais .node.is-locked, .map--anglais .node.is-soon { background: #efe1c2; border-style: dashed; filter: sepia(0.6) grayscale(0.3); }
+.map--anglais .node__label { background: #fffaf0; border: 2px solid var(--paper-d); box-shadow: 0 3px 0 rgba(107, 68, 35, 0.15); color: var(--ink); }
+
+/* Chapitres : bannières de parchemin */
+.map--anglais .chapter {
+  background: linear-gradient(180deg, #fbefd2, #efd9a9); border: 2px solid var(--ink); border-radius: 6px;
+  box-shadow: 0 4px 0 rgba(107, 68, 35, 0.25); color: var(--ink); margin-left: 14px; margin-right: 14px;
+}
+.map--anglais .chapter::before, .map--anglais .chapter::after {
+  content: ''; position: absolute; top: 10px; bottom: -8px; width: 22px; z-index: -1;
+  background: #dcbf86; border: 2px solid var(--ink);
+}
+.map--anglais .chapter::before { left: -16px; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 40% 50%); }
+.map--anglais .chapter::after { right: -16px; clip-path: polygon(0 0, 100% 0, 60% 50%, 100% 100%, 0 100%); }
+.map--anglais .chapter small { color: #8b6a47; }
+
+/* Fin de chapitre : le trésor */
+.treasure { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+.treasure__x { font: 800 2.4rem/1 'Baloo 2', sans-serif; color: var(--seal); transform: rotate(-8deg); }
+.treasure__chest { font-size: 1.8rem; margin-top: -6px; filter: sepia(0.3); }
+.treasure.is-open .treasure__chest { filter: none; animation: bob 2.4s ease-in-out infinite; }
