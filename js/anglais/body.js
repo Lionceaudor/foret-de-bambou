@@ -89,19 +89,22 @@ const VIEWS = {
   hands: { v: '-14 160 268 100', hi: [{ part: 'hand' }, { part: 'finger' }] },
   finger: { v: '-8 172 84 84', hi: [{ part: 'finger', side: L, idx: 2 }] },
   fingers: { v: '-8 172 84 84', hi: [{ part: 'finger', side: L }] },
-  leg: { v: '58 236 124 124', hi: [{ part: 'leg', side: L }] },
+  leg: { v: '62 236 62 124', hi: [{ part: 'leg', side: L }] },
   legs: { v: '58 236 124 124', hi: [{ part: 'leg' }] },
-  foot: { v: '66 330 60 40', hi: [{ part: 'foot', side: L }, { part: 'toe', side: L }] },
+  foot: { v: '68 328 54 44', hi: [{ part: 'foot', side: L }, { part: 'toe', side: L }] },
   feet: { v: '64 326 112 48', hi: [{ part: 'foot' }, { part: 'toe' }] },
-  toe: { v: '66 330 60 40', hi: [{ part: 'toe', side: L, idx: 0 }] },
-  toes: { v: '66 330 60 40', hi: [{ part: 'toe', side: L }] },
+  toe: { v: '68 328 54 44', hi: [{ part: 'toe', side: L, idx: 0 }] },
+  toes: { v: '68 328 54 44', hi: [{ part: 'toe', side: L }] },
 };
 
 // Image d'un mot (« hand », « hands »…)
 export function bodyPic(key) {
   const c = VIEWS[key];
   const m = marker(c.hi, false);
-  return `<svg class="kid" viewBox="${c.v}" aria-hidden="true">${c.back ? backSVG(m) : frontSVG(m)}</svg>`;
+  // On découpe exactement le cadrage : le reste du dessin (l'autre pied…) ne déborde pas dans l'image
+  const [x, y, w, h] = c.v.split(' ');
+  return `<svg class="kid" viewBox="${c.v}" aria-hidden="true"><clipPath id="kid-${key}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/></clipPath>
+    <g clip-path="url(#kid-${key})">${c.back ? backSVG(m) : frontSVG(m)}</g></svg>`;
 }
 
 // Grand dessin à toucher : l'enfant de face, et de dos en plus petit
