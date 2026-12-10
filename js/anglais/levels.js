@@ -77,7 +77,7 @@ const B = (id) => `en-body-${id}`;
 export const LEVELS = [
   // My body
   ...basics('body', BODY, '🃏', 'les parties du corps'),
-  { id: B(5), chapter: 'body', emoji: '👆', title: 'Show me!', subtitle: '« Can you show me your… ? »', words: BODY, game: 'point',
+  { id: B(5), chapter: 'body', emoji: '👆', title: 'Show me!', subtitle: '« Can you show me your… ? »', words: BODY.filter((w) => w.en !== 'back'), game: 'point',
     intro: 'Mahana va te demander de montrer une partie du corps.',
     phrases: [['Can you show me your head?', 'Peux-tu me montrer ta tête ?']],
     tip: 'Astuce de Mahana : écoute bien le dernier mot de la question !' },

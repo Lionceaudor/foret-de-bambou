@@ -9,6 +9,8 @@ export const CHARACTERS = [
   { id: 'd', skin: '#fbd8bf', skinD: '#efb995', hair: '#d9a441', hairL: '#f0c867', style: 'long', shirt: '#9c6ade', bottom: 'shorts', bottomC: '#2bb3a3', bottomD: '#1f968a' },
   { id: 'e', skin: '#eec39a', skinD: '#dba77b', hair: '#1e1a1a', hairL: '#3b3434', style: 'straight', shirt: '#3f8fe0', bottom: 'shorts', bottomC: '#6d6d6d', bottomD: '#585858' },
   { id: 'f', skin: '#6e4128', skinD: '#5a3420', hair: '#1a1210', hairL: '#3a2a22', style: 'pigtails', shirt: '#4caf50', bottom: 'skirt', bottomC: '#3f5bb5' },
+  { id: 'g', skin: '#f2c4a0', skinD: '#e2a57c', hair: '#8a4b2a', hairL: '#a8643c', style: 'long', shirt: '#5c6bc0', bottom: 'shorts', bottomC: '#8d6e63', bottomD: '#76594f' },
+  { id: 'h', skin: '#c68863', skinD: '#ad714e', hair: '#2b1d17', hairL: '#47322a', style: 'crop', clip: true, shirt: '#f06292', bottom: 'jeans', bottomC: '#4a6fa5', bottomD: '#3d5c8a' },
 ];
 const EYE = '#2a1d17', MOUTH = '#8e3a31', CHEEK = '#f59a8b', LEAF = '#c8f07a';
 
@@ -22,7 +24,13 @@ export function nextCharacter() {
 }
 
 // Bas : short ou jupe
+const legFill = (C) => (C.bottom === 'jeans' ? C.bottomC : C.skin);
+
 function bottom(C, back = false) {
+  if (C.bottom === 'jeans') {
+    return `<path d="M80 220 H160 V252 H80 Z" fill="${C.bottomC}"/>`
+      + (back ? '' : `<path d="M120 226 V250" stroke="${C.bottomD}" stroke-width="3" stroke-linecap="round"/>`);
+  }
   if (C.bottom === 'skirt') return `<path d="M84 216 H156 L168 262 Q120 272 72 262 Z" fill="${C.bottomC}"/>`;
   return `<path d="M80 220 H160 V258 Q160 263 155 263 H127 L120 ${back ? 246 : 242} L113 263 H85 Q80 263 80 258 Z" fill="${C.bottomC}"/>`
     + (back ? '' : `<path d="M120 226 V242" stroke="${C.bottomD}" stroke-width="3" stroke-linecap="round"/>`);
@@ -47,7 +55,8 @@ function hairFront(C, a) {
       return P(CAP) + `<circle cx="90" cy="40" r="4" fill="#ffd166" ${a}/><circle cx="150" cy="40" r="4" fill="#ffd166" ${a}/>`;
     case 'crop':
       return P(CAP) + [[80, 60], [90, 50], [103, 44], [120, 42], [137, 44], [150, 50], [160, 60], [100, 32], [120, 28], [140, 32]]
-        .map(([x, y]) => `<circle cx="${x}" cy="${y}" r="8" fill="${C.hair}" ${a}/>`).join('');
+        .map(([x, y]) => `<circle cx="${x}" cy="${y}" r="8" fill="${C.hair}" ${a}/>`).join('')
+        + (C.clip ? `<g ${a}>${[0, 72, 144, 216, 288].map((r) => `<circle cx="150" cy="40" r="4.5" transform="rotate(${r} 150 46)" fill="#ffd1dc"/>`).join('')}<circle cx="150" cy="46" r="3" fill="#ffc107"/></g>` : '');
     case 'straight':
       return P('M72 80 C66 30 100 18 120 18 C140 18 174 30 168 80 L161 80 C159 64 152 56 140 56 H100 C88 56 81 64 79 80 Z');
     case 'pigtails':
@@ -70,8 +79,9 @@ function frontSVG(m, C) {
   s += '<ellipse cx="120" cy="356" rx="70" ry="8" fill="#000" opacity=".07"/>';
   s += `<g transform="translate(0 -5)">${hairBehind(C)}</g>`;
   // Jambes
-  s += `<rect x="87" y="240" width="22" height="98" rx="11" fill="${C.skin}" ${m('leg', 'l')}/>`;
-  s += `<rect x="131" y="240" width="22" height="98" rx="11" fill="${C.skin}" ${m('leg', 'r')}/>`;
+  s += `<rect x="87" y="240" width="22" height="98" rx="11" fill="${legFill(C)}" ${m('leg', 'l')}/>`;
+  s += `<rect x="131" y="240" width="22" height="98" rx="11" fill="${legFill(C)}" ${m('leg', 'r')}/>`;
+  if (C.bottom === 'jeans') s += `<path d="M88 322 H108 M132 322 H152" stroke="${C.bottomD}" stroke-width="3" stroke-linecap="round"/>`;
   // Pieds et orteils (le gros orteil côté intérieur)
   const TOES = [[107, 5.4], [100, 4.6], [93.5, 4.2], [87.5, 3.8], [82, 3.4]];
   for (const side of ['l', 'r']) {
@@ -127,7 +137,7 @@ function frontSVG(m, C) {
 function backSVG(m, C) {
   let s = '';
   s += '<ellipse cx="120" cy="356" rx="70" ry="8" fill="#000" opacity=".07"/>';
-  s += `<rect x="87" y="240" width="22" height="98" rx="11" fill="${C.skin}"/><rect x="131" y="240" width="22" height="98" rx="11" fill="${C.skin}"/>`;
+  s += `<rect x="87" y="240" width="22" height="98" rx="11" fill="${legFill(C)}"/><rect x="131" y="240" width="22" height="98" rx="11" fill="${legFill(C)}"/>`;
   s += `<ellipse cx="99" cy="340" rx="14" ry="9" fill="${C.skinD}"/><ellipse cx="141" cy="340" rx="14" ry="9" fill="${C.skinD}"/>`;
   s += bottom(C, true);
   for (const [sx, ang] of [[90, 25], [150, -25]]) {
@@ -191,12 +201,8 @@ export function bodyPic(key, C = current) {
     <g clip-path="url(#${id})">${c.back ? backSVG(m, C) : frontSVG(m, C)}</g></svg>`;
 }
 
-// Grand dessin à toucher : l'enfant de face, et de dos en plus petit
+// Grand dessin à toucher : l'enfant de face (le dos est travaillé dans les autres jeux, avec son image)
 export function bodyBoard(hi = [], C = current) {
   const m = marker(hi, true);
-  return `<svg class="kid kid--board" viewBox="4 10 352 356">
-    <g>${frontSVG(m, C)}</g>
-    <g transform="translate(232 150) scale(0.5)">${backSVG(m, C)}</g>
-    <text x="292" y="342" text-anchor="middle" class="kid__cap">de dos</text>
-  </svg>`;
+  return `<svg class="kid kid--board" viewBox="2 6 236 362">${frontSVG(m, C)}</svg>`;
 }

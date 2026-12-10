@@ -408,7 +408,7 @@ figcaption { font-weight: 800; font-size: 0.95rem; color: var(--muted); }
 /* Images des mots */
 .kid { display: block; width: 100%; height: 100%; }
 .kid .hi { fill: #ffd54f; stroke: #ffa000; stroke-width: 2; }
-.kid--board { width: 100%; max-width: 440px; height: auto; touch-action: manipulation; }
+.kid--board { height: min(56vh, 480px); width: auto; max-width: 100%; touch-action: manipulation; }
 .kid--board [data-part] { cursor: pointer; }
 .kid__cap { font: 800 15px 'Nunito', sans-serif; fill: var(--muted); }
 .pic-emoji { font-size: 3.2rem; line-height: 1; }
