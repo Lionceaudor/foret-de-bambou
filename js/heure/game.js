@@ -1,7 +1,7 @@
 // Écrans « leçon » et « jeu » du Sentier de l'Heure.
 import { createClock, digitalHTML } from './clock.js';
 import { makeRound, hintFor, solutionText, shuffle } from './levels.js';
-import { gameShell, PRAISE, GO, AGAIN, pick } from './shell.js';
+import { gameShell, PRAISE, GO, AGAIN, pick } from '../shell.js';
 import { renderMemory } from './memory.js';
 import { renderOrder } from './order.js';
 import { fmtDur } from './durees.js';
@@ -51,7 +51,7 @@ export function renderLesson(root, level, p, nav) {
     cards.append(card);
   });
 
-  root.querySelector('[data-back]').onclick = () => { sfx.tap(); nav('#/monde/heure'); };
+  root.querySelector('[data-back]').onclick = () => { sfx.tap(); nav(`#/monde/${level.world}`); };
   const vid = root.querySelector('[data-video]');
   if (vid) vid.onclick = () => { sfx.tap(); openVideo(level.video, p); };
   root.querySelector('[data-play]').onclick = () => { sfx.tap(); nav(`#/jeu/${level.id}`); };

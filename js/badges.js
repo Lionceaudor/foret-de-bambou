@@ -1,5 +1,6 @@
 // Badges : on récompense autant la persévérance que la réussite.
 import { LEVELS } from './heure/levels.js';
+import { LEVELS as ANGLAIS, CHAPTERS } from './anglais/levels.js';
 import { ACCESSORIES, FURS } from './mahana.js';
 
 const bought = (p) => p.owned.filter((id) => ([...ACCESSORIES, ...FURS].find((a) => a.id === id)?.price || 0) > 0);
@@ -13,6 +14,8 @@ export const BADGES = [
   { id: 'bambou-50', emoji: '🎋', name: 'Forêt de bonnes réponses', desc: '50 bonnes réponses', test: (p) => p.stats.correct >= 50 },
   { id: 'styliste', emoji: '🎀', name: 'Styliste', desc: 'Offrir un accessoire à Mahana', test: (p) => bought(p).length >= 1 },
   { id: 'maitre-temps', emoji: '🕐', name: 'Maître du temps', desc: "Finir tous les niveaux de l'heure", test: (p) => LEVELS.filter((l) => !l.soon).every((l) => p.levels[l.id]?.stars) },
+  { id: 'explorateur', emoji: '🧭', name: 'Petit explorateur', desc: "Finir un chapitre d'anglais", test: (p) => CHAPTERS.some((c) => ANGLAIS.filter((l) => l.chapter === c.id).every((l) => p.levels[l.id]?.stars)) },
+  { id: 'globe-trotteur', emoji: '🇬🇧', name: 'Globe-trotteur', desc: "Finir tous les chapitres d'anglais", test: (p) => ANGLAIS.every((l) => p.levels[l.id]?.stars) },
 ];
 
 // Renvoie les badges nouvellement gagnés (et les enregistre)
