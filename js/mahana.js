@@ -178,6 +178,11 @@ function accessory(id) {
         <path d="M92 32 L108 26 M95 20 L106 15" stroke="#f9a825" stroke-width="2.5"/>
         <circle cx="76" cy="42" r="7" fill="#f8bbd0"/><circle cx="124" cy="42" r="7" fill="#b3e5fc"/>
         <circle cx="66" cy="48" r="5" fill="#e1bee7"/><circle cx="134" cy="48" r="5" fill="#c8e6c9"/></g>`;
+    case 'noel':
+      return `<g>
+        <path d="M54 50 Q64 8 112 8 Q150 10 164 44 Q170 60 178 70 L166 76 Q156 56 140 46 Z" fill="#e53935" stroke="#b71c1c" stroke-width="3" stroke-linejoin="round"/>
+        <rect x="46" y="40" width="108" height="20" rx="10" fill="#fff" stroke="#e0e0e0" stroke-width="3"/>
+        <circle cx="174" cy="76" r="12" fill="#fff" stroke="#e0e0e0" stroke-width="3"/></g>`;
     case 'toque':
       return `<g stroke="#d7d2cc" stroke-width="3">
         <circle cx="72" cy="24" r="17" fill="#fff"/><circle cx="128" cy="24" r="17" fill="#fff"/><circle cx="100" cy="14" r="21" fill="#fff"/>

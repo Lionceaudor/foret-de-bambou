@@ -2,6 +2,7 @@
 import * as store from './store.js';
 import { sfx } from './sound.js';
 import { mahanaSVG, look, TABS, CATALOG, findItem } from './mahana.js';
+import { isNoel, dodos, garlandHTML, snowHTML, startMusic, stopMusic } from './noel.js';
 import { AMIS, amiOf, amiSVG, amiProgress, checkAmis } from './amis.js';
 import { WORLDS, world, findLevel, isUnlocked } from './worlds.js';
 import { BADGES, checkBadges } from './badges.js';
@@ -20,6 +21,8 @@ function route() {
   const p = store.current();
   const [, page, arg] = hash.split('/');
   window.scrollTo(0, 0);
+  stopMusic(); // la musique de Noël ne joue que sur l'accueil
+  document.querySelector('.snow')?.remove();
   document.querySelectorAll('.modal').forEach((m) => m.remove()); // ferme les fenêtres restées ouvertes
 
   document.querySelector('.mainnav')?.remove();
@@ -154,9 +157,9 @@ function mainFrame(p, active, html) {
 }
 
 // Mahana et l'ami qui l'accompagne
-function duo(p, size, mood = 'happy') {
+function duo(p, size, mood = 'happy', hat) {
   const f = p.friend && amiOf(p.friend);
-  return `<div class="duo">${mahanaSVG({ mood, ...look(p), size })}${f ? amiSVG(f, Math.round(size * 0.62), { cls: 'duo__ami' }) : ''}</div>`;
+  return `<div class="duo">${mahanaSVG({ mood, ...look(p), ...(hat ? { hat } : {}), size })}${f ? amiSVG(f, Math.round(size * 0.62), { cls: 'duo__ami' }) : ''}</div>`;
 }
 
 // ---------- Accueil : les mondes ----------
@@ -165,10 +168,17 @@ function renderHome(p) {
   const hour = new Date().getHours();
   const hello = hour < 12 ? 'Bonjour' : hour < 18 ? 'Coucou' : 'Bonsoir';
   const f = p.friend && amiOf(p.friend);
+  const noel = isNoel();
+  const n = dodos();
+  // Du 1er au 25 décembre : guirlande, neige, bonnet de Noël et nombre de dodos avant Noël
+  const msg = !noel ? `${hello} <b>${esc(p.name)}</b> ! 🌿<br>${f ? `${esc(f.name)} et moi, on t'attendait !` : 'Où allons-nous aujourd\'hui ?'}`
+    : n === 0 ? `<b>Joyeux Noël ${esc(p.name)} !</b> 🎄🎁<br>${f ? `${esc(f.name)} et moi, on` : 'On'} te fait plein de bisous !`
+    : `${hello} <b>${esc(p.name)}</b> ! 🎄<br>Plus que <span class="dodos">${n}</span> dodo${n > 1 ? 's' : ''} avant Noël !`;
   mainFrame(p, '#/accueil', `
+    ${noel ? garlandHTML() : ''}
     <div class="talk talk--home">
-      ${duo(p, 72)}
-      <div class="bubble">${hello} <b>${esc(p.name)}</b> ! 🌿<br>${f ? `${esc(f.name)} et moi, on t'attendait !` : 'Où allons-nous aujourd\'hui ?'}</div>
+      ${duo(p, 72, 'happy', noel ? 'noel' : null)}
+      <div class="bubble">${msg}</div>
     </div>
     <div class="worlds">
       ${WORLDS.map((w) => `
@@ -180,6 +190,7 @@ function renderHome(p) {
         </button>`).join('')}
     </div>`);
   root.querySelectorAll('[data-world]').forEach((b) => (b.onclick = () => { sfx.tap(); nav(`#/monde/${b.dataset.world}`); }));
+  if (noel) { document.body.insertAdjacentHTML('beforeend', snowHTML()); startMusic(); }
   // Amis déjà mérités (progression d'avant leur arrivée, ou badge gagné ailleurs)
   const fresh = checkAmis(p);
   if (fresh.length) { store.save(); setTimeout(() => showAmis(fresh).then(() => nav('#/accueil')), 400); }
@@ -400,6 +411,7 @@ function renderOptions(p) {
       <h2>🔊 Son</h2>
       ${toggle('sfx', !st.muted, 'Bruitages', 'Pièces, bravo, confettis…')}
       ${toggle('voice', !st.voiceOff, 'Voix anglaise', 'Les mots lus à voix haute tout seuls')}
+      ${isNoel() ? toggle('music', !st.musicOff, 'Musique de Noël', 'Sur l\'accueil, jusqu\'au 25 décembre') : ''}
     </section>
     <section class="opt">
       <h2>📈 Progression</h2>
@@ -416,7 +428,10 @@ function renderOptions(p) {
   root.querySelector('[data-edit]').onclick = () => { sfx.tap(); nav('#/modifier'); };
   root.querySelector('[data-players]').onclick = () => { sfx.tap(); nav('#/profils'); };
   root.querySelectorAll('[data-toggle]').forEach((b) => (b.onclick = () => {
-    if (b.dataset.toggle === 'sfx') store.setMuted(!st.muted); else store.setVoiceOff(!st.voiceOff);
+    const t = b.dataset.toggle;
+    if (t === 'sfx') store.setMuted(!st.muted);
+    else if (t === 'voice') store.setVoiceOff(!st.voiceOff);
+    else store.setMusicOff(!st.musicOff);
     sfx.tap();
     renderOptions(p);
   }));

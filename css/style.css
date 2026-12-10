@@ -609,3 +609,16 @@ figcaption { font-weight: 800; font-size: 0.95rem; color: var(--muted); }
 .treasure__x { font: 800 2.4rem/1 'Baloo 2', sans-serif; color: var(--seal); transform: rotate(-8deg); }
 .treasure__chest { font-size: 1.8rem; margin-top: -6px; filter: sepia(0.3); }
 .treasure.is-open .treasure__chest { filter: none; animation: bob 2.4s ease-in-out infinite; }
+
+/* ---------- Noël (1er au 25 décembre, accueil) ---------- */
+.garland { position: relative; z-index: 3; display: block; width: calc(100% + 32px); height: 26px; margin: -10px -16px 0; pointer-events: none; }
+.garland + .talk--home { margin-top: -4px; }
+.garland ~ .worlds .world { padding-top: 6px; padding-bottom: 6px; }
+.garland .bulb { animation: twinkle 1.5s ease-in-out infinite; }
+.snow { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0.85;
+  background: radial-gradient(circle, #fff 0 2.5px, transparent 3px) 0 0 / 52px 56px, radial-gradient(circle, #fff 0 1.6px, transparent 2.1px) 18px 24px / 38px 42px;
+  animation: snow 14s linear infinite; }
+.screen--main .talk, .screen--main .worlds { position: relative; z-index: 2; }
+.dodos { display: inline-block; font-family: 'Baloo 2'; font-weight: 800; font-size: 1.5rem; line-height: 1; color: #fff; background: #e53935; border-radius: 10px; padding: 2px 8px; vertical-align: -2px; }
+@keyframes snow { to { background-position: 0 560px, 18px 444px; } }
+@keyframes twinkle { 50% { opacity: 0.45; } }
