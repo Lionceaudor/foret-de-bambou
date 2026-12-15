@@ -3,7 +3,7 @@
 
 const KEY = 'foret-bambou-v1';
 
-const defaultState = () => ({ version: 4, profiles: [], currentId: null, muted: false, voiceOff: false });
+const defaultState = () => ({ version: 5, profiles: [], currentId: null, muted: false, voiceOff: false });
 
 let state = migrate(load());
 let syncAdapter = null;
@@ -50,7 +50,11 @@ function migrate(st) {
     // on recevait le pelage. Qui possède « nuit » reçoit aussi le décor.
     st.profiles.forEach((p) => { if (p.owned.includes('nuit') && !p.owned.includes('ciel-nuit')) p.owned.push('ciel-nuit'); });
   }
-  st.version = 4;
+  if (v < 5) {
+    // v5 : arrivée du niveau CP ; chaque profil a une classe. Les profils existants sont en CE2.
+    st.profiles.forEach((p) => { p.classe = p.classe || 'CE2'; });
+  }
+  st.version = 5;
   try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* ignore */ }
   return st;
 }
@@ -86,13 +90,21 @@ const freshProgress = () => ({
 
 export function resetProgress(p) { Object.assign(p, freshProgress()); save(); }
 
-export function updateProfile(p, name, avatar) { p.name = name.trim().slice(0, 20); p.avatar = avatar; save(); }
+// Les classes proposées : chacune a ses propres mondes
+export const CLASSES = [
+  { id: 'CP', name: 'CP', sub: 'Je commence à lire' },
+  { id: 'CE2', name: 'CE2', sub: 'Je lis tout seul' },
+];
+export const classeOf = (p) => p?.classe || 'CE2';
 
-export function newProfile(name, avatar) {
+export function updateProfile(p, name, avatar, classe) { p.name = name.trim().slice(0, 20); p.avatar = avatar; if (classe) p.classe = classe; save(); }
+
+export function newProfile(name, avatar, classe = 'CE2') {
   const p = {
     id: uid(),
     name: name.trim().slice(0, 20),
     avatar,
+    classe,
     ...freshProgress(),
     createdAt: Date.now(),
   };

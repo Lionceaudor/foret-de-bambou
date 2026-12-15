@@ -24,6 +24,12 @@ if (synth) {
 
 export const canSpeak = () => !!synth;
 export const hasEnglishVoice = () => !!(voices.en || pickVoice('en'));
+export const hasFrenchVoice = () => !!(voices.fr || pickVoice('fr'));
+// Texte lisible par la voix : sans balises HTML ni emoji
+export const plain = (html) => String(html).replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
+  .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/\s+/g, ' ').trim();
+// Consignes du CP : voix française
+export const sayFr = (text, opts = {}) => speak(plain(text), { ...opts, lang: 'fr' });
 
 // Lecture automatique coupée si la voix est coupée dans les options ; un appui sur 🔊 (manual) lit toujours
 export function speak(text, { manual = false, queue = false, lang = 'en' } = {}) {

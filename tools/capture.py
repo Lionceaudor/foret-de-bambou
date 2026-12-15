@@ -31,7 +31,7 @@ async def main():
 
         await pg.goto(URL); await pg.wait_for_timeout(600)
         await shot('01-bienvenue')
-        await pg.fill('#name', 'Léa'); await pg.click('[data-a="🦊"]')
+        await pg.fill('#name', 'Léa'); await pg.click('[data-a="🦊"]'); await pg.click('[data-c="CE2"]')
         await pg.click('button[type=submit]'); await pg.wait_for_timeout(1500)
         await shot('02-accueil')
         await pg.click('[data-world="heure"]'); await pg.wait_for_timeout(900)

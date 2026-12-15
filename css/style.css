@@ -622,3 +622,81 @@ figcaption { font-weight: 800; font-size: 0.95rem; color: var(--muted); }
 .dodos { display: inline-block; font-family: 'Baloo 2'; font-weight: 800; font-size: 1.5rem; line-height: 1; color: #fff; background: #e53935; border-radius: 10px; padding: 2px 8px; vertical-align: -2px; }
 @keyframes snow { to { background-position: 0 560px, 18px 444px; } }
 @keyframes twinkle { 50% { opacity: 0.45; } }
+
+/* ---------- Niveau CP ---------- */
+/* Choix de la classe */
+.classe-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.classe { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; border-radius: 16px; background: #f3f8ef; border: 3px solid transparent; }
+.classe b { font-family: 'Baloo 2', sans-serif; font-size: 1.7rem; line-height: 1; color: var(--forest-d); }
+.classe small { color: var(--muted); font-size: 0.85rem; }
+.classe.is-on { border-color: var(--forest); background: #e2f4d8; transform: scale(1.04); }
+.form__note { color: var(--muted); margin: -4px 0 8px; }
+.classe-tag { display: inline-block; background: #e8f1ff; color: #1d5fae; border-radius: 999px; padding: 0 8px; font-size: 0.8rem; margin-right: 2px; }
+/* Accueil du CP : deux grands mondes */
+.worlds--cp { grid-template-columns: 1fr; gap: 12px; }
+.worlds--cp .world { flex-direction: row; text-align: left; gap: 14px; padding: 14px 16px; border-bottom: 0; border-left: 10px solid var(--c); }
+.worlds--cp .world__emoji { width: 64px; height: 64px; font-size: 2.4rem; border-radius: 20px; }
+.worlds--cp .world__name { font-size: 1.25rem; flex: 1; }
+.worlds--cp .world__topic { display: none; }
+.worlds--cp .world__go { margin-top: 0; }
+
+/* Leçon */
+.cp-example { display: flex; justify-content: center; }
+/* Jeu : écritures en grand, pour les petits lecteurs */
+.game--cp .goal { font-size: 1.15rem; }
+.cp-num { font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 2.2rem; line-height: 1; color: var(--forest-d); }
+.cp-big { display: flex; align-items: center; justify-content: center; gap: 10px; background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px 26px; min-width: 150px; }
+.cp-big .cp-num { font-size: 3.4rem; }
+.cp-word { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 2rem; line-height: 1.1; color: var(--ink); }
+.cp-word--read { font-size: 2.8rem; letter-spacing: 0.04em; color: var(--forest-d); }
+.cp-word--opt { font-size: 1.7rem; }
+.options--words { grid-template-columns: 1fr; }
+.options--words .cp-word--opt { font-size: 1.4rem; }
+.options--three { grid-template-columns: 1fr 1fr 1fr; }
+.options--cp .option { min-height: 76px; position: relative; }
+.options--pics .option .pic-emoji { font-size: 3.6rem; }
+.cp-letter { font-family: 'Baloo 2', sans-serif; font-size: 2.4rem; line-height: 1; }
+.cp-letter small { font-size: 1.1rem; color: var(--muted); margin-left: 6px; }
+.cp-sign { font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 2.6rem; line-height: 1; color: #c0392b; }
+.cp-op { font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 2rem; color: var(--muted); }
+.cp-txt { font-weight: 800; font-size: 1.15rem; color: var(--muted); }
+.cp-calc { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 18px; }
+.cp-calc--ex { box-shadow: none; padding: 4px; }
+.cp-calc .blank, .cp-band .blank, .cp-big .blank { min-width: 64px; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 2.2rem; line-height: 1.1; }
+.blank--sign { min-width: 54px !important; }
+.cp-calc .filled, .cp-band .filled, .cp-big .filled { font-family: 'Baloo 2', sans-serif; font-size: 2.4rem; line-height: 1; }
+.cp-band { display: flex; gap: 6px; justify-content: center; }
+.cp-band > * { display: grid; place-items: center; min-width: 64px; height: 64px; padding: 0 6px; background: #fff; border-radius: 14px; box-shadow: 0 4px 0 #e3dbcf; }
+.cp-count { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); padding: 12px 16px; }
+.cp-count span { font-size: 2rem; line-height: 1; letter-spacing: 4px; }
+.cp-dots { display: inline-grid; grid-template-columns: repeat(5, 18px); gap: 5px; padding: 8px; background: #fff; border-radius: 12px; box-shadow: 0 3px 0 #e3dbcf; }
+.cp-dots i { width: 18px; height: 18px; border-radius: 50%; background: var(--c); }
+.cp-double { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 6px; }
+.blocks { height: 150px; width: auto; max-width: 100%; }
+.blocks--small { height: 96px; }
+.blocks--opt { height: 96px; }
+.cp-pair { display: flex; gap: 28px; justify-content: center; }
+.cp-pair figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.cp-pair figcaption { font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 1.8rem; color: var(--forest-d); }
+.cp-words { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center; font-size: 1.15rem; }
+.cp-words b { font-family: 'Baloo 2', sans-serif; color: var(--forest-d); margin-right: 4px; }
+.cp-examples { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+.cp-examples span { display: flex; flex-direction: column; align-items: center; font-size: 2.6rem; line-height: 1.1; }
+.cp-examples b { font-size: 1.1rem; }
+.cp-syl { display: inline-flex; gap: 6px; }
+.cp-syl i { font-style: normal; font-weight: 800; font-size: 1.4rem; padding: 2px 10px; border-radius: 999px; background: #fff1c2; }
+.cp-syl i:nth-child(2n) { background: #e2f4d8; }
+.cp-claps { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.cp-claps b { font-family: 'Baloo 2', sans-serif; font-size: 1.8rem; line-height: 1; }
+.cp-claps { font-size: 1rem; }
+.cp-pic { display: grid; place-items: center; width: min(46vw, 170px); aspect-ratio: 1; background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); }
+.cp-pic .pic-emoji { font-size: 5.2rem; }
+.cp-pic--many { width: auto; min-width: min(46vw, 170px); aspect-ratio: auto; min-height: 130px; padding: 10px 16px; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.cp-pic--many .pic-emoji { font-size: 3.6rem; }
+.cp-sentence { font-weight: 800; font-size: 1.9rem; }
+.cp-sentence .blank { min-width: 70px; }
+.cp-problem { display: flex; gap: 12px; align-items: center; background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); padding: 12px 16px; font-size: 1.15rem; line-height: 1.4; font-weight: 700; }
+.cp-problem p { margin: 0; }
+.cp-problem__e { font-size: 2.6rem; }
+.opt-say { position: absolute; top: 4px; right: 4px; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: #e8f1ff; font-size: 0.95rem; }
+.bubble .cp-double, .bubble .cp-syl { margin-top: 6px; }
