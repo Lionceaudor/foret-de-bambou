@@ -2,7 +2,7 @@
 // L'enfant ne sait pas encore bien lire : chaque consigne est lue à voix haute (voix française),
 // et un bouton 🔊 permet toujours de la réécouter.
 import { sayFr, sayBtn, bindSay, canSpeak, hasFrenchVoice, plain } from '../anglais/voice.js';
-import { gameShell, PRAISE, AGAIN, pick } from '../shell.js';
+import { gameShell, PRAISE, AGAIN, pick, nb } from '../shell.js';
 import { mahanaSVG, look } from '../mahana.js';
 import { sfx } from '../sound.js';
 import { save } from '../store.js';
@@ -10,6 +10,9 @@ import { esc, coinsHTML } from '../ui.js';
 
 export const ROUND_SIZE = 8;
 const GO_CP = ['À toi ! 🎋', 'Écoute bien 👂', 'Prends ton temps 🌿', 'Je crois en toi !'];
+const NEXT = ['Et maintenant ?', 'À toi !', 'On continue !'];
+// Forme de la consigne, sans le mot écouté ni les nombres : sert à voir si elle se répète
+const frame = (q) => q.say.replace(q.audio || '\0', '').replace(/\d+/g, '#');
 const sayFrBtn = (text, cls = '') => sayBtn(plain(text), cls, 'fr');
 const hush = () => globalThis.speechSynthesis?.cancel();
 
@@ -57,7 +60,7 @@ export function renderGame(root, level, p, nav) {
   root.querySelector('.game').classList.add('game--cp');
   const queue = makeRound(level);
   const total = queue.length;
-  let done = 0, errors = 0, requeued = 0;
+  let done = 0, errors = 0, requeued = 0, prev = null;
 
   function next() {
     S.closeSheet();
@@ -72,12 +75,15 @@ export function renderGame(root, level, p, nav) {
     S.say(pick(GO_CP));
     const stage = $('[data-stage]');
     stage.innerHTML = (q.big ? `<button class="listen-big" data-say="${esc(q.audio)}" data-lang="fr">🔊<small>Écouter encore</small></button>` : '')
-      + (q.stage || '')
+      + nb(q.stage || '') // espace insécable : le « ? » ne part pas seul à la ligne
       + (q.audio && !q.big ? sayFrBtn(q.audio, 'say--corner') : '');
     stage.dataset.answer = q.answer;
     bindSay(stage);
     bindSay($('[data-goal]'));
-    setTimeout(() => sayFr(q.say), 250);
+    // Même consigne que la question d'avant : on ne dit que l'essentiel (le 🔊 relit toute la consigne)
+    const said = !prev || frame(q) !== frame(prev) ? q.say : q.short || q.audio || (q.say === prev.say ? pick(NEXT) : q.say);
+    prev = q;
+    setTimeout(() => sayFr(said), 250);
 
     const answers = $('[data-answers]');
     const cls = { pics: 'options--pics', two: 'options--two', three: 'options--three', words: 'options--words' }[q.layout] || '';
