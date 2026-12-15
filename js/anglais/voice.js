@@ -12,7 +12,8 @@ function pickVoice(lang = 'en') {
   const best = all.filter((v) => new RegExp(`^${LANGS[lang].replace('-', '[-_]')}`, 'i').test(v.lang));
   const pool = best.length ? best : all.filter((v) => new RegExp(`^${lang}`, 'i').test(v.lang));
   // Les voix « Google », « Natural », « Enhanced »… sont bien plus agréables
-  const score = (v) => (/google|natural|enhanced|premium|neural/i.test(v.name) ? 2 : 0) + (/female|libby|sonia|serena|kate|martha|stephanie|fiona/i.test(v.name) ? 1 : 0);
+  // sur iPhone, la qualité est dans voiceURI (com.apple.voice.premium.fr-FR.Amelie), pas dans le nom
+  const score = (v) => (/premium/i.test(v.voiceURI) ? 3 : 0) + (/google|natural|enhanced|premium|neural/i.test(`${v.name} ${v.voiceURI}`) ? 2 : 0) + (/female|libby|sonia|serena|kate|martha|stephanie|fiona/i.test(v.name) ? 1 : 0);
   return pool.sort((a, b) => score(b) - score(a))[0] || null;
 }
 
