@@ -10,6 +10,9 @@ import { sayFr } from './anglais/voice.js';
 import { esc, modal, coinsHTML, starsHTML, confirmDialog, showBadges, showAmis, parentGate } from './ui.js';
 import { confetti } from './confetti.js';
 
+// Safari (iPhone) ignore user-scalable=no : on bloque le pincement à la main
+document.addEventListener('gesturestart', (e) => e.preventDefault());
+
 const root = document.getElementById('app');
 const AVATARS = ['🐼', '🦊', '🐰', '🐨', '🦉', '🐢', '🦔', '🐸', '🦋', '🐿️', '🐱', '🦄'];
 
@@ -101,7 +104,7 @@ function renderNewProfile(first = false, edit = null) {
     ${first ? '' : `<header class="topbar"><button class="icon-btn" data-back aria-label="Retour">←</button><h1 class="topbar__title">${edit ? 'Modifier' : 'Nouveau profil'}</h1><span class="topbar__spacer"></span></header>`}
     <div class="talk">
       ${mahanaSVG({ mood: 'cheer', size: 96 })}
-      <div class="bubble" data-bubble>${first ? 'Bienvenue dans ma forêt ! Je suis <b>Mahana</b> 🐼<br>Comment tu t\'appelles ?' : edit ? 'Tu veux changer de prénom, d\'animal ou de classe ?' : 'Un nouvel ami !<br>Comment tu t\'appelles ?'}</div>
+      <div class="bubble" data-bubble>${first ? 'Bienvenue dans ma forêt ! Je suis <b>Mahana</b> 🐼<br>Comment tu t\'appelles&nbsp;?' : edit ? 'Tu veux changer de prénom, d\'animal ou de classe ?' : 'Un nouvel ami !<br>Comment tu t\'appelles&nbsp;?'}</div>
     </div>
     <form class="card form" data-form>
       <label class="form__label" for="name">Ton prénom</label>

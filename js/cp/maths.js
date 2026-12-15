@@ -75,6 +75,7 @@ function dizainesUnites() {
   const others = [[u, d], [d + (d < 5 ? 1 : -1), u], [d, u === 9 ? 8 : u + 1]];
   return {
     say: `Touche le dessin qui montre ${n}.`,
+    short: `${n}.`,
     goal: `Touche le dessin qui montre <b class="cp-inline">${n}</b>`,
     stage: big(num(n)),
     layout: 'pics',
@@ -127,6 +128,7 @@ function comparer() {
   const ta = Math.floor(a / 10), tb = Math.floor(b / 10);
   return {
     say: `Compare ${a} et ${b}. Choisis le bon signe.`,
+    short: `${a} et ${b}.`,
     goal: 'Choisis le bon signe : &lt;, &gt; ou =',
     stage: big(`${num(a)}<span class="blank blank--sign">?</span>${num(b)}`),
     layout: 'three',
@@ -148,6 +150,7 @@ function avantApres() {
     const a = n - 1, c = n + 1;
     return {
       say: `Quel nombre se trouve entre ${a} et ${c} ?`,
+      short: `Entre ${a} et ${c} ?`,
       goal: 'Quel nombre manque ?',
       stage: `<div class="cp-band">${num(a)}<span class="blank">?</span>${num(c)}</div>`,
       options: numOptions(n, [n + 10, n - 10, a, c], 0, 100),
@@ -160,6 +163,7 @@ function avantApres() {
   const ans = after ? n + 1 : n - 1;
   return {
     say: after ? `Quel nombre vient juste après ${n} ?` : `Quel nombre vient juste avant ${n} ?`,
+    short: `Juste ${after ? 'après' : 'avant'} ${n} ?`,
     goal: after ? `Juste <b>après</b> ${n} ?` : `Juste <b>avant</b> ${n} ?`,
     stage: `<div class="cp-band">${after ? `${num(n)}<span class="blank">?</span>` : `<span class="blank">?</span>${num(n)}`}</div>`,
     options: numOptions(ans, [after ? n - 1 : n + 1, n + 10, n - 10, after && n % 10 === 9 ? Number(`${Math.floor(n / 10)}10`) : null], 0, 100),
