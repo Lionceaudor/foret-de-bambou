@@ -2,7 +2,7 @@
 // L'enfant ne sait pas encore bien lire : chaque consigne est lue à voix haute (voix française),
 // et un bouton 🔊 permet toujours de la réécouter.
 import { sayFr, sayBtn, bindSay, canSpeak, hasFrenchVoice, plain } from '../anglais/voice.js';
-import { gameShell, PRAISE, AGAIN, pick } from '../shell.js';
+import { gameShell, PRAISE, AGAIN, pick, nb } from '../shell.js';
 import { mahanaSVG, look } from '../mahana.js';
 import { sfx } from '../sound.js';
 import { save } from '../store.js';
@@ -72,7 +72,7 @@ export function renderGame(root, level, p, nav) {
     S.say(pick(GO_CP));
     const stage = $('[data-stage]');
     stage.innerHTML = (q.big ? `<button class="listen-big" data-say="${esc(q.audio)}" data-lang="fr">🔊<small>Écouter encore</small></button>` : '')
-      + (q.stage || '')
+      + nb(q.stage || '') // espace insécable : le « ? » ne part pas seul à la ligne
       + (q.audio && !q.big ? sayFrBtn(q.audio, 'say--corner') : '');
     stage.dataset.answer = q.answer;
     bindSay(stage);
