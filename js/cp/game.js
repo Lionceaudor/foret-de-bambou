@@ -1,7 +1,7 @@
 // Écrans « leçon » et « jeu » des mondes du CP (maths et français).
 // L'enfant ne sait pas encore bien lire : chaque consigne est lue à voix haute (voix française),
 // et un bouton 🔊 permet toujours de la réécouter.
-import { sayFr, sayBtn, bindSay, canSpeak, hasFrenchVoice, plain } from '../anglais/voice.js';
+import { sayFr, sayBtn, bindSay, canSpeak, hasFrenchVoice, plain, hush } from '../anglais/voice.js';
 import { gameShell, PRAISE, AGAIN, pick, nb } from '../shell.js';
 import { mahanaSVG, look } from '../mahana.js';
 import { sfx } from '../sound.js';
@@ -14,7 +14,6 @@ const NEXT = ['Et maintenant ?', 'À toi !', 'On continue !'];
 // Forme de la consigne, sans le mot écouté ni les nombres : sert à voir si elle se répète
 const frame = (q) => q.say.replace(q.audio || '\0', '').replace(/\d+/g, '#');
 const sayFrBtn = (text, cls = '') => sayBtn(plain(text), cls, 'fr');
-const hush = () => globalThis.speechSynthesis?.cancel();
 
 // ---------------- Leçon ----------------
 

@@ -70,6 +70,8 @@ tools/check_questions.py                    génère et contrôle 300 manches pa
 tools/check_anglais.py                      idem pour l'anglais
 tools/check_cp.py                           idem pour le CP (et recalcule les réponses)
 tools/test_cp.py                            joue une manche de chaque niveau du CP, vérifie la voix française et la migration en CE2
+tools/voix_fr.py                            enregistre la voix française (Pocket TTS, voix Estelle) en morceaux dans audio/fr/
+audio/fr/                                   morceaux de voix enregistrée + clips.json ; s'il manque un morceau, voix du téléphone
 ```
 
 Lors d'une mise en ligne, changer `VERSION` dans `sw.js`.

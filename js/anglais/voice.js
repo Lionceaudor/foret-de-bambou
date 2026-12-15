@@ -32,10 +32,35 @@ export const plain = (html) => String(html).replace(/<[^>]*>/g, ' ').replace(/&n
 // Consignes du CP : voix française
 export const sayFr = (text, opts = {}) => speak(plain(text), { ...opts, lang: 'fr' });
 
+// Voix enregistrée (Pocket TTS, tools/voix_fr.py) : une phrase est découpée en morceaux (bouts de phrase, nombres, mots)
+// lus à la suite. S'il manque un seul morceau, c'est la voix du téléphone qui lit toute la phrase.
+let clips = null; // { morceau: 'audio/fr/c001.mp3' }
+fetch('audio/fr/clips.json').then((r) => (r.ok ? r.json() : null)).then((j) => { clips = j; }).catch(() => {});
+export const pieces = (text) => plain(text).replace(/3ᵉ/g, 'troisième').split(/(?<=[.!?:,])\s+|\s*(\d+)\s*/)
+  .filter((p) => p && /[\p{L}\d]/u.test(p)).map((p) => p.replace(/[,.]$/, '').trim());
+let playing = [];
+export function hush() {
+  synth?.cancel();
+  playing.forEach((a) => { a.onended = null; a.pause(); });
+  playing = [];
+}
+function playClips(files) {
+  hush();
+  const list = files.map((f) => new Audio(f));
+  playing = list;
+  list.forEach((a, i) => { a.onended = () => list[i + 1]?.play().catch(() => {}); });
+  list[0].play().catch(() => {});
+}
+
 // Lecture automatique coupée si la voix est coupée dans les options ; un appui sur 🔊 (manual) lit toujours
 export function speak(text, { manual = false, queue = false, lang = 'en' } = {}) {
-  if (!synth || (!manual && isVoiceOff())) return;
-  if (!queue) synth.cancel();
+  if (!manual && isVoiceOff()) return;
+  if (lang === 'fr' && clips) {
+    const files = pieces(text).map((p) => clips[p]);
+    if (files.length && files.every(Boolean)) return playClips(files);
+  }
+  if (!synth) return;
+  if (!queue) hush();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = LANGS[lang];
   voices[lang] = voices[lang] || pickVoice(lang);

@@ -1,6 +1,6 @@
 // Service worker : l'appli fonctionne hors ligne (sauf les vidéos YouTube).
 // Penser à changer VERSION à chaque mise en ligne.
-const VERSION = 'v13';
+const VERSION = 'v14';
 const CACHE = `foret-bambou-${VERSION}`;
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css', 'css/herbe.svg', 'css/carte.svg',
@@ -14,7 +14,9 @@ const FILES = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  // la voix enregistrée (audio/fr) est gardée aussi, pour marcher hors ligne
+  const voix = fetch('audio/fr/clips.json').then((r) => r.json()).then((j) => ['audio/fr/clips.json', ...new Set(Object.values(j))]).catch(() => []);
+  e.waitUntil(Promise.all([caches.open(CACHE), voix]).then(([c, v]) => c.addAll([...FILES, ...v])).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
