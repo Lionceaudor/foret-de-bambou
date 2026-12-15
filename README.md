@@ -1,6 +1,6 @@
 # 🐼 La Forêt de Bambou
 
-Webapp de révisions pour le CE2, avec **Mahana le panda**.
+Webapp de révisions pour le CP et le CE2, avec **Mahana le panda**.
 Mobile d'abord, installable (PWA), sans compte, sans pub, sans traqueur.
 
 ## Lancer en local
@@ -11,6 +11,19 @@ python3 -m http.server 8765
 ```
 
 ## Contenu
+
+Chaque profil a une **classe** (CP ou CE2), choisie à la création et modifiable dans Options › Modifier.
+L'accueil n'affiche que les mondes de la classe du joueur.
+
+### CP (consignes lues par la voix française du téléphone : l'enfant ne sait pas encore lire)
+
+- **La Prairie des Nombres** (maths) : *Les nombres* (compter jusqu'à 20 · dizaines et unités, 23 ≠ 32 · nombres en lettres jusqu'à 20 puis 50 ·
+  comparer avec <, >, = · avant, après, entre) et *Calculer* (tables d'addition à trou jusqu'à 10 puis 20 · doubles · moitiés · ajouter ou enlever 10 · petits problèmes lus à voix haute).
+- **La Cabane des Mots** (français) : *Les sons* (même premier son · première lettre · compter les syllabes · première syllabe),
+  *Je lis* (mots simples · mots avec ou, on, ch, eau · mots-outils) et *Un, une, des*.
+- D'après les programmes du cycle 2 (2024) : nombres en lettres avec l'orthographe recommandée (« vingt-et-un »), doubles et moitiés du programme, égalités à trou A + B = C.
+
+### CE2
 
 - **La Clairière du Temps** (lire l'heure) : 9 étapes jouables
   1. les aiguilles / heures pile · 2. demi-heures · 3. quarts d'heure · 4. minutes de 5 en 5 · 5. à la minute près
@@ -47,11 +60,16 @@ js/heure/memory.js, order.js, durees.js     étapes 7, 8 et 9
 js/anglais/levels.js                        vocabulaire, chapitres et niveaux d'anglais
 js/anglais/game.js                          leçon + jeux d'anglais (quiz, « show me », memory)
 js/anglais/body.js                          l'enfant dessiné en SVG (parties du corps à surligner / toucher)
-js/anglais/voice.js                         prononciation (synthèse vocale en-GB de l'appareil)
+js/anglais/voice.js                         voix de l'appareil : anglais (en-GB) et français (consignes du CP)
+js/cp/maths.js, francais.js                 mondes du CP : chapitres, niveaux, fabrication des questions
+js/cp/game.js                               leçon + jeu du CP (consignes lues, 🔊 pour réécouter)
+js/cp/pics.js                               barres de dizaines, collections, nombres en lettres
 tools/capture.py                            parcours de base + captures (Galaxy S21 simulé) + icônes PNG
 tools/test_etapes.py                        joue les étapes 7 à 9 et prend des captures
 tools/check_questions.py                    génère et contrôle 300 manches par niveau
 tools/check_anglais.py                      idem pour l'anglais
+tools/check_cp.py                           idem pour le CP (et recalcule les réponses)
+tools/test_cp.py                            joue une manche de chaque niveau du CP, vérifie la voix française et la migration en CE2
 ```
 
 Lors d'une mise en ligne, changer `VERSION` dans `sw.js`.

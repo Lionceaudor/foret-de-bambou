@@ -3,9 +3,10 @@ import * as store from './store.js';
 import { sfx } from './sound.js';
 import { mahanaSVG, look, TABS, CATALOG, findItem } from './mahana.js';
 import { isNoel, dodos, garlandHTML, snowHTML } from './noel.js';
-import { AMIS, amiOf, amiSVG, amiProgress, checkAmis } from './amis.js';
-import { WORLDS, world, findLevel, isUnlocked } from './worlds.js';
-import { BADGES, checkBadges } from './badges.js';
+import { AMIS, amiOf, amiSVG, amiProgress, checkAmis, unlockOf } from './amis.js';
+import { world, worldsFor, findLevel, isUnlocked } from './worlds.js';
+import { badgesFor, checkBadges } from './badges.js';
+import { sayFr } from './anglais/voice.js';
 import { esc, modal, coinsHTML, starsHTML, confirmDialog, showBadges, showAmis, parentGate } from './ui.js';
 import { confetti } from './confetti.js';
 
@@ -65,7 +66,7 @@ function renderProfiles() {
         <button class="profile" data-id="${p.id}">
           <span class="profile__avatar">${p.avatar}</span>
           <span class="profile__name">${esc(p.name)}</span>
-          <span class="profile__meta">⭐ ${store.totalStars(p)} · 🪙 ${p.coins}</span>
+          <span class="profile__meta"><b class="classe-tag">${store.classeOf(p)}</b> ⭐ ${store.totalStars(p)} · 🪙 ${p.coins}</span>
         </button>`).join('')}
       <button class="profile profile--add" data-add><span class="profile__avatar">➕</span><span class="profile__name">Ajouter</span></button>
     </div>
@@ -91,21 +92,25 @@ function renderProfiles() {
   };
 }
 
-// Nouveau profil, ou modification du prénom et de l'animal (edit = le joueur)
+// Nouveau profil, ou modification du prénom, de l'animal et de la classe (edit = le joueur)
 function renderNewProfile(first = false, edit = null) {
   let avatar = edit?.avatar || AVATARS[0];
+  let classe = edit ? store.classeOf(edit) : null; // pour un nouveau profil, la classe est choisie exprès
   root.innerHTML = `
   <div class="screen newprofile">
     ${first ? '' : `<header class="topbar"><button class="icon-btn" data-back aria-label="Retour">←</button><h1 class="topbar__title">${edit ? 'Modifier' : 'Nouveau profil'}</h1><span class="topbar__spacer"></span></header>`}
     <div class="talk">
       ${mahanaSVG({ mood: 'cheer', size: 96 })}
-      <div class="bubble">${first ? 'Bienvenue dans ma forêt ! Je suis <b>Mahana</b> 🐼<br>Comment tu t\'appelles ?' : edit ? 'Tu veux changer de prénom ou d\'animal ?' : 'Un nouvel ami !<br>Comment tu t\'appelles ?'}</div>
+      <div class="bubble" data-bubble>${first ? 'Bienvenue dans ma forêt ! Je suis <b>Mahana</b> 🐼<br>Comment tu t\'appelles ?' : edit ? 'Tu veux changer de prénom, d\'animal ou de classe ?' : 'Un nouvel ami !<br>Comment tu t\'appelles ?'}</div>
     </div>
     <form class="card form" data-form>
       <label class="form__label" for="name">Ton prénom</label>
       <input id="name" class="input" maxlength="20" autocomplete="off" autocapitalize="words" required placeholder="Ton prénom" value="${edit ? esc(edit.name) : ''}">
       <span class="form__label">Choisis ton animal</span>
       <div class="avatar-grid">${AVATARS.map((a) => `<button type="button" class="avatar ${a === avatar ? 'is-on' : ''}" data-a="${a}">${a}</button>`).join('')}</div>
+      <span class="form__label">Ta classe</span>
+      <div class="classe-pick" role="radiogroup">${store.CLASSES.map((c) => `<button type="button" class="classe ${c.id === classe ? 'is-on' : ''}" role="radio" aria-checked="${c.id === classe}" data-c="${c.id}"><b>${c.name}</b><small>${c.sub}</small></button>`).join('')}</div>
+      ${edit ? '<small class="form__note">Changer de classe garde les étoiles, les pièces et la garde-robe.</small>' : ''}
       <button class="btn btn--big btn--block" type="submit">${edit ? 'Enregistrer ✔' : 'C\'est moi ! ✨'}</button>
     </form>
   </div>`;
@@ -115,12 +120,24 @@ function renderNewProfile(first = false, edit = null) {
     avatar = b.dataset.a;
     root.querySelectorAll('[data-a]').forEach((x) => x.classList.toggle('is-on', x === b));
   }));
+  root.querySelectorAll('[data-c]').forEach((b) => (b.onclick = () => {
+    sfx.tap();
+    classe = b.dataset.c;
+    root.querySelectorAll('[data-c]').forEach((x) => { x.classList.toggle('is-on', x === b); x.setAttribute('aria-checked', x === b); });
+  }));
   root.querySelector('[data-form]').onsubmit = (e) => {
     e.preventDefault();
     const name = root.querySelector('#name').value.trim();
     if (!name) return;
-    if (edit) { store.updateProfile(edit, name, avatar); sfx.tap(); return nav('#/options'); }
-    store.newProfile(name, avatar);
+    if (!classe) {
+      sfx.oops();
+      root.querySelector('[data-bubble]').innerHTML = 'Dernière question : tu es en quelle <b>classe</b> ? 🎒';
+      const pickEl = root.querySelector('.classe-pick');
+      pickEl.classList.remove('shake'); void pickEl.offsetWidth; pickEl.classList.add('shake');
+      return;
+    }
+    if (edit) { store.updateProfile(edit, name, avatar, classe); sfx.tap(); return nav('#/options'); }
+    store.newProfile(name, avatar, classe);
     sfx.win();
     confetti({ count: 80 });
     nav('#/accueil');
@@ -163,6 +180,8 @@ function duo(p, size, mood = 'happy', hat) {
 
 // ---------- Accueil : les mondes ----------
 
+const spokenHello = new Set();
+
 function renderHome(p) {
   const hour = new Date().getHours();
   const hello = hour < 12 ? 'Bonjour' : hour < 18 ? 'Coucou' : 'Bonsoir';
@@ -179,8 +198,8 @@ function renderHome(p) {
       ${duo(p, 72, 'happy', noel ? 'noel' : null)}
       <div class="bubble">${msg}</div>
     </div>
-    <div class="worlds">
-      ${WORLDS.map((w) => `
+    <div class="worlds worlds--${store.classeOf(p).toLowerCase()}">
+      ${worldsFor(p).map((w) => `
         <button class="world ${w.open ? '' : 'is-soon'}" style="--c:${w.color}" ${w.open ? `data-world="${w.id}"` : 'disabled'}>
           <span class="world__emoji">${w.emoji}</span>
           <b class="world__name">${w.name}</b>
@@ -190,6 +209,8 @@ function renderHome(p) {
     </div>`);
   root.querySelectorAll('[data-world]').forEach((b) => (b.onclick = () => { sfx.tap(); nav(`#/monde/${b.dataset.world}`); }));
   if (noel) document.body.insertAdjacentHTML('beforeend', snowHTML());
+  // Au CP, Mahana dit bonjour à voix haute (une fois par visite)
+  if (store.classeOf(p) === 'CP' && !spokenHello.has(p.id)) { spokenHello.add(p.id); setTimeout(() => sayFr(msg), 500); }
   // Amis déjà mérités (progression d'avant leur arrivée, ou badge gagné ailleurs)
   const fresh = checkAmis(p);
   if (fresh.length) { store.save(); setTimeout(() => showAmis(fresh).then(() => nav('#/accueil')), 400); }
@@ -359,7 +380,7 @@ function renderAmis(p) {
         }
         const g = amiProgress(p, a);
         return `<div class="ami-card is-locked">
-          ${amiSVG(a, 84, { locked: true })}<b>???</b><small>${esc(a.unlock)}</small>
+          ${amiSVG(a, 84, { locked: true })}<b>???</b><small>${esc(unlockOf(p, a))}</small>
           <span class="ami-card__bar"><i style="width:${Math.round((g.n / g.goal) * 100)}%"></i></span>
           <small>${g.n}/${g.goal} ${g.unit}</small></div>`;
       }).join('')}
@@ -378,9 +399,9 @@ function renderAmis(p) {
 
 function renderBadges(p) {
   mainFrame(p, '#/badges', `
-    <h1 class="page-title">🏆 Mes badges <span class="page-title__count">${p.badges.length}/${BADGES.length}</span></h1>
+    <h1 class="page-title">🏆 Mes badges <span class="page-title__count">${badgesFor(p).filter((b) => p.badges.includes(b.id)).length}/${badgesFor(p).length}</span></h1>
     <div class="badge-grid">
-      ${BADGES.map((b) => {
+      ${badgesFor(p).map((b) => {
         const has = p.badges.includes(b.id);
         return `<div class="badge ${has ? 'is-on' : ''}">
           <span class="badge__emoji">${has ? b.emoji : '❔'}</span>
@@ -403,13 +424,13 @@ function renderOptions(p) {
     <header class="topbar"><button class="icon-btn" data-back aria-label="Retour">←</button><h1 class="topbar__title">⚙️ Options</h1><span class="topbar__spacer"></span></header>
     <section class="opt">
       <h2>👤 Joueur</h2>
-      <button class="opt-row" data-edit><span class="opt-row__icon">${p.avatar}</span><span class="opt-row__txt"><b>${esc(p.name)}</b><small>Changer le prénom ou l'animal</small></span><span class="pill">Modifier</span></button>
+      <button class="opt-row" data-edit><span class="opt-row__icon">${p.avatar}</span><span class="opt-row__txt"><b>${esc(p.name)}</b><small>Classe : ${store.classeOf(p)} · prénom, animal ou classe</small></span><span class="pill">Modifier</span></button>
       <button class="opt-row" data-players><span class="opt-row__icon">👥</span><span class="opt-row__txt"><b>Changer de joueur</b><small>${st.profiles.length} profil${st.profiles.length > 1 ? 's' : ''} sur cet appareil</small></span><span class="pill">Profils</span></button>
     </section>
     <section class="opt">
       <h2>🔊 Son</h2>
       ${toggle('sfx', !st.muted, 'Bruitages', 'Pièces, bravo, confettis…')}
-      ${toggle('voice', !st.voiceOff, 'Voix anglaise', 'Les mots lus à voix haute tout seuls')}
+      ${toggle('voice', !st.voiceOff, 'Voix', store.classeOf(p) === 'CP' ? 'Les consignes lues à voix haute toutes seules' : 'Les mots anglais lus à voix haute tout seuls')}
     </section>
     <section class="opt">
       <h2>📈 Progression</h2>
@@ -432,7 +453,7 @@ function renderOptions(p) {
   }));
   root.querySelector('[data-reset-world]').onclick = async () => {
     sfx.tap();
-    const open = WORLDS.filter((w) => w.open);
+    const open = worldsFor(p).filter((w) => w.open);
     const id = await new Promise((resolve) => {
       const m = modal(`<p class="modal__text">Quel monde recommencer ?</p>
         <div class="pick">${open.map((w) => `<button class="world world--pick" style="--c:${w.color}" data-w="${w.id}"><span class="world__emoji">${w.emoji}</span><b class="world__name">${w.name}</b><span class="world__go">${worldProgress(p, w.id)}</span></button>`).join('')}</div>

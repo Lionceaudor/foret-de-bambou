@@ -6,6 +6,7 @@ import { save, markDay } from './store.js';
 import { checkBadges } from './badges.js';
 import { coinsHTML, showBadges, showAmis, confirmDialog } from './ui.js';
 import { checkAmis } from './amis.js';
+import { sayFr } from './anglais/voice.js';
 
 export const PRAISE = ['Bravo !', 'Génial !', 'Super !', 'Bien joué !', 'Excellent !', 'Parfait !', 'Waouh, bravo !', 'Mahana fait la fête !'];
 export const GO = ['À toi de jouer ! 🎋', 'Tu vas y arriver !', 'Prends ton temps 🌿', 'Je crois en toi !', 'On y va ensemble ?'];
@@ -110,6 +111,7 @@ function renderEnd(root, level, p, nav, replay, { stars, earned, bonus, fresh, a
   </div>`;
   sfx.win();
   confetti({ count: 120 });
+  if (level.fr) sayFr(`Niveau terminé ! ${msg}`); // CP : l'enfant ne lit pas encore tout seul
   root.querySelectorAll('[data-s]').forEach((el, i) => {
     if (i < stars) setTimeout(() => { el.classList.add('is-on'); sfx.star(i); }, 500 + i * 450);
   });

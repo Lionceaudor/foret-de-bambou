@@ -2,8 +2,10 @@
 // Dessinés dans le même style que Mahana (tête ronde, grands yeux, joues roses).
 import { LEVELS as HEURE } from './heure/levels.js';
 import { LEVELS as ANGLAIS, CHAPTERS } from './anglais/levels.js';
-import { BADGES } from './badges.js';
-import { totalStars } from './store.js';
+import { LEVELS as MATHS_CP } from './cp/maths.js';
+import { LEVELS as FRANCAIS_CP } from './cp/francais.js';
+import { badgesFor } from './badges.js';
+import { totalStars, classeOf } from './store.js';
 
 const playable = (L) => L.filter((l) => !l.soon);
 const done = (p, L) => playable(L).filter((l) => p.levels[l.id]?.stars).length;
@@ -12,13 +14,14 @@ const chaptersDone = (p) => CHAPTERS.filter((c) => ANGLAIS.filter((l) => l.chapt
 const PROGRESS = {
   bao: (p) => [totalStars(p), 10, '⭐'],
   lani: (p) => [totalStars(p), 25, '⭐'],
-  hina: (p) => [done(p, HEURE), playable(HEURE).length, 'niveaux'],
+  // Hina et Momo : finir un monde de sa classe (au CP, la Prairie des Nombres et la Cabane des Mots)
+  hina: (p) => (classeOf(p) === 'CP' ? [done(p, MATHS_CP), MATHS_CP.length, 'niveaux'] : [done(p, HEURE), playable(HEURE).length, 'niveaux']),
   nalu: (p) => [totalStars(p), 40, '⭐'],
-  momo: (p) => [chaptersDone(p), CHAPTERS.length, 'chapitres'],
+  momo: (p) => (classeOf(p) === 'CP' ? [done(p, FRANCAIS_CP), FRANCAIS_CP.length, 'niveaux'] : [chaptersDone(p), CHAPTERS.length, 'chapitres']),
   poe: (p) => [p.badges.length, 6, 'badges'],
   vai: (p) => [(p.days || []).length, 7, 'jours'],
   koa: (p) => [totalStars(p), 80, '⭐'],
-  ahi: (p) => [p.badges.length, BADGES.length, 'badges'],
+  ahi: (p) => [badgesFor(p).filter((b) => p.badges.includes(b.id)).length, badgesFor(p).length, 'badges'],
 };
 const INK = '#2f2a2a';
 
@@ -64,7 +67,7 @@ export const AMIS = [
       ${cheeks(120, 0.7)}`,
   },
   {
-    id: 'hina', name: 'Hina', animal: 'la chouette', sens: '« la lune »', unlock: '🕐 Finir la Clairière du Temps',
+    id: 'hina', name: 'Hina', animal: 'la chouette', sens: '« la lune »', unlock: '🕐 Finir la Clairière du Temps', unlockCP: '🐞 Finir la Prairie des Nombres',
     fact: "La chouette ne peut pas bouger ses yeux : elle tourne la tête, presque jusque derrière elle !",
     svg: () => `
       <path d="M36 62 L30 18 L72 44 Z" fill="#8d6e63"/><path d="M164 62 L170 18 L128 44 Z" fill="#8d6e63"/>
@@ -90,7 +93,7 @@ export const AMIS = [
       ${cheeks(132, 0.45)}`,
   },
   {
-    id: 'momo', name: 'Momo', animal: 'le petit singe des neiges', sens: '« la pêche » en japonais', unlock: '🧭 Finir le Sentier de la Découverte',
+    id: 'momo', name: 'Momo', animal: 'le petit singe des neiges', sens: '« la pêche » en japonais', unlock: '🧭 Finir le Sentier de la Découverte', unlockCP: '🏡 Finir la Cabane des Mots',
     fact: "Au Japon, les singes des neiges se réchauffent l’hiver dans des bains d’eau chaude.",
     svg: () => `
       <circle cx="30" cy="104" r="20" fill="#f2a397"/><circle cx="170" cy="104" r="20" fill="#f2a397"/>
@@ -156,6 +159,9 @@ export const AMIS = [
       ${cheeks(122, 0.55)}`,
   },
 ];
+
+// Condition affichée : au CP, Hina et Momo se gagnent dans les mondes du CP
+export const unlockOf = (p, a) => (classeOf(p) === 'CP' && a.unlockCP) || a.unlock;
 
 export const amiOf = (id) => AMIS.find((a) => a.id === id);
 
